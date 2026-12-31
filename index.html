@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" type="image/png" href="icons/192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=f0962a19">
 </head>
 <body class="web">
 <div id="intro" aria-label="Owailes. Survive the Night"><div id="st" dir="ltr"><svg viewBox="0 0 120 120"><path d="M60 8 105 34v52L60 112 15 86V34z" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linejoin="round"/><circle cx="43" cy="56" r="13" fill="#fff4e6"/><circle cx="77" cy="56" r="13" fill="#fff4e6"/><circle cx="43" cy="56" r="5.500" fill="#231130"/><circle cx="77" cy="56" r="5.500" fill="#231130"/><path d="M60 64l7 9-7 8-7-8z" fill="#ff6f61"/></svg><b>Owailes</b></div><div id="nm" dir="ltr"><b>Survive</b><i>the</i><b>Night</b></div><p>نجهّز الجزر…</p></div>
@@ -129,16 +129,16 @@
       <section>
         <label>اسمك المستعار <input id="nick" maxlength="14" autocomplete="off"></label><p>اكتب لقبًا، ولا تكتب اسمك الحقيقي.</p>
         <div id="tnone"><h3>ابدأ فريقًا</h3><p>يدخل أصدقاؤك إلى عالمك، وتقاتلون الوحوش معًا.</p><button id="mk" class="big">ابدأ فريقًا</button><h3>أو انضم برمز</h3><div class="line"><input id="jc" dir="ltr" maxlength="8" autocomplete="off" aria-label="رمز الفريق"><button id="jn">انضم</button></div></div>
-        <div id="tin" hidden><h3>فريقي</h3><div class="line"><input id="code" dir="ltr" readonly aria-label="رمز الفريق"><button id="cpc">انسخ الرمز</button></div><div id="mem" class="rows"></div><button id="lv">اخرج من الفريق</button></div>
+        <div id="tin" hidden><h3>فريقي</h3><div class="line"><input id="code" dir="ltr" readonly aria-label="رمز الفريق"><button id="cpc">انسخ الرمز</button><button id="cpl" hidden>انسخ رابط الدعوة</button></div><p>أبقِ اللعبة مفتوحة حتى يدخل صديقك.</p><div id="mem" class="rows"></div><button id="lv">اخرج من الفريق</button></div>
       </section>
-      <section><h3>أدخل صديقك إلى اللعبة</h3><ol id="how"><li>انسخ رابط صفحة اللعبة من أعلى المتصفح، وأرسله إلى صديقك. لا يحتاج إلى حساب.</li><li>اضغط «ابدأ فريقًا»، ثم أرسل إليه رمز الفريق.</li><li>يفتح صديقك «العب مع الأصدقاء»، ويكتب الرمز، ويضغط «انضم».</li></ol><p>تتصل أجهزتكم مباشرة، فالعب مع من تعرفه فقط. بعد أول مرة، يظهر صديقك في القائمة عندما يفتح اللعبة.</p><h3>أصدقائي</h3><div id="fr" class="rows"></div><div id="nowon"><h3>متصلون الآن</h3><div id="onl" class="rows"></div></div></section>
+      <section><h3>أدخل صديقك إلى اللعبة</h3><ol id="how"><li>انسخ رابط صفحة اللعبة من أعلى المتصفح، وأرسله إلى أصدقائك. افتحوا كلكم الرابط نفسه. لا تحتاجون إلى حساب.</li><li>اضغط «ابدأ فريقًا»، ثم أرسل إليهم رمز الفريق، وأبقِ اللعبة مفتوحة. الفريق يتسع لخمسة لاعبين.</li><li>يفتح صديقك «العب مع الأصدقاء»، ويكتب الرمز، ويضغط «انضم».</li></ol><p>تتصل أجهزتكم مباشرة، أو عبر خدمة وسيطة برسائل مشفّرة. العب مع من تعرفه فقط. بعد أول مرة، يظهر صديقك في القائمة عندما يفتح اللعبة.</p><h3>أصدقائي</h3><div id="fr" class="rows"></div><div id="nowon"><h3>متصلون الآن</h3><div id="onl" class="rows"></div></div></section>
     </div>
   </div>
 </div>
 <div id="worldp" class="panel" hidden>
   <div class="sheet">
     <header><h2>عوالمي</h2><button id="wx">رجوع</button></header>
-    <p id="wnone">اصنع عالمك الأول.</p><div id="wl"></div>
+    <p id="wnone">اصنع عالمك الأول.</p><div id="wl"></div><button id="wf">العب مع الأصدقاء</button>
     <details id="nw"><summary>عالم جديد</summary>
       <label>اسم العالم <input id="wn" maxlength="18" autocomplete="off" placeholder="مثل: جزيرة التنين"></label>
       <div id="wm" class="cards"><button><svg viewBox="0 0 48 48"><path d="M24 4 41 14v20L24 44 7 34V14z" fill="#3a1f3d"/><path d="M29 10c-9 2-13 8-12 15 1 6 6 10 13 9-9 5-19-1-19-11 0-9 9-16 18-13z" fill="#ffc93c"/></svg><b>بقاء</b><small>اجمع، واصنع، وانجُ من الليل</small></button><button><svg viewBox="0 0 48 48"><path d="M24 4 41 14v20L24 44 7 34V14z" fill="#17a398"/><path d="M24 14v20M14 24h20" stroke="#fff4e6" stroke-width="6" stroke-linecap="round"/></svg><b>بناء حر</b><small>كل الأغراض معك، وتطير</small></button></div>
@@ -161,9 +161,9 @@
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script>window.PEER_WEB=true</script>
-<script src="net-web.js"></script>
-<script src="world.js"></script>
-<script src="gfx.js"></script>
-<script src="game.js"></script>
+<script src="net-web.js?v=f0962a19"></script>
+<script src="world.js?v=f0962a19"></script>
+<script src="gfx.js?v=f0962a19"></script>
+<script src="game.js?v=f0962a19"></script>
 </body>
 </html>
