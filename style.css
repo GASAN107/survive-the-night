@@ -102,7 +102,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 #knob{width:44%;height:44%;border-radius:50%;background:#fff4e6e6;box-shadow:0 3px 0 #3a1f3d66}#stick.down #knob{background:var(--sun)}
 #pad button{width:clamp(54px,7.4vw,74px);height:clamp(54px,7.4vw,74px);min-height:0;padding:0;border-radius:50%;background:#3a1f3da6;display:grid;place-items:center}#pad button svg{width:62%;height:62%;fill:none}#pad button.down{background:#ff6f61d9;transform:scale(.94)}#pad button[hidden]{display:none}
 #acts{position:absolute;right:var(--f);bottom:var(--b);width:clamp(178px,24vw,240px);aspect-ratio:1;pointer-events:none}
-#acts button{position:absolute}#acts #tHit{right:0;bottom:33%;width:clamp(70px,9.4vw,94px);height:clamp(70px,9.4vw,94px)}#tUse{right:43%;bottom:46%}#tJump{right:0;bottom:0}#tShield{right:8%;bottom:76%}#tRide{right:48%;bottom:78%}#tHorse{right:26%;bottom:78%}#tDown{right:37%;bottom:9%}
+#acts button{position:absolute}#acts #tHit{right:0;bottom:33%;width:clamp(70px,9.4vw,94px);height:clamp(70px,9.4vw,94px)}#tUse{right:43%;bottom:46%}#tJump{right:0;bottom:0}#tShield{right:8%;bottom:76%}#tRide{right:48%;bottom:78%}#tHorse{right:82%;bottom:78%}#tToss{right:82%;bottom:46%}#tDown{right:37%;bottom:9%}
 #tops{position:absolute;left:var(--e);top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;direction:ltr}.touch #tops button{width:48px;height:48px}
 .touch #top{left:calc(max(14px,env(safe-area-inset-left)) + 184px);top:max(12px,env(safe-area-inset-top))}.touch #seeds{display:none}
 .touch #bar{pointer-events:auto;touch-action:none}.touch #low{bottom:max(8px,env(safe-area-inset-bottom))}.touch #task{right:max(14px,env(safe-area-inset-right))}.touch .panel,.touch #menu{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -110,4 +110,6 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 @media(max-height:520px){.touch .slot{width:clamp(34px,4.9vw,42px);height:clamp(38px,5.5vw,46px)}.touch .slot canvas{width:26px;height:26px}.touch .slot b{font-size:12px;bottom:6px}.touch #bar{gap:3px}.touch #bars svg{width:15px;height:15px}.touch #low{gap:2px}.touch #name{font-size:14px;min-height:20px}.touch #use{display:none}.touch #task{max-width:29vw;padding:5px 12px}.touch #task small{display:none}.touch #task b{font-size:13px}.touch #log{top:74px;font-size:14px;right:max(14px,env(safe-area-inset-right))}.touch #foe{top:62px;font-size:14px;width:30vw}.touch #top{font-size:15px;flex-direction:row}.touch #dial{width:36px;height:36px}.touch h2{font-size:23px}.touch .sheet{padding:12px 16px}.touch #sub{display:none}.touch #card{width:min(560px,100%)}.touch h1{font-size:36px}#info{min-height:0}}
 @media(orientation:portrait) and (max-width:620px){.touch #turn{display:grid;place-items:center;position:fixed;inset:0;background:#3a1f3df2;font-size:26px;text-align:center;padding:24px;pointer-events:auto}}
 #btns{flex-wrap:wrap!important}#go{flex:1 0 auto;white-space:nowrap}
+
+#info .toss{grid-column:1/-1;justify-self:start}
 .web #nowon{display:none}
