@@ -123,4 +123,6 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 #askp #askb{flex:0 0 auto;min-width:110px}
 @media(max-height:520px){#askp .sheet{padding:12px 20px}#askq{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#askq button{flex:0 0 auto;white-space:nowrap}}
 .touch.pal #top{left:calc(max(14px,env(safe-area-inset-left)) + 242px)}
+#wmk{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 8px var(--paper)}.mod button.big{margin-top:6px}
+.mod button.big{flex:1 0 100%!important;order:-1}
 .web #nowon{display:none}
