@@ -1202,16 +1202,23 @@ const SAY={no_party:'لا يوجد فريق بهذا الرمز الآن. تأك
 function note(t){$('tmsg').textContent=t}
 // numbers are easy to type on an Arabic keyboard
 const digits=n=>Array.from({length:n},()=>Math.random()*10|0).join(''),typed=t=>String(t).toLowerCase().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-0x6f0).replace(/[^a-z0-9]/g,'');
-async function openParty(code){
-  if(!net.lobby||net.busy||net.room||!S||mode==='load')return;const host=!code;if(net.lobby.web)net.lobby.host=host;code=host?digits(net.lobby.web?8:6):typed(code);if(!/^[a-z0-9]{4,8}$/.test(code)){note(SAY.invalid_argument);return}
+// a host keeps one code, so an old invitation still works; a guest who comes early waits for the host
+const myCode=n=>{let c=store('sudasia-code');if(typeof c!=='string'||!/^\d+$/.test(c)||c.length!==n)store('sudasia-code',c=digits(n));return c};
+let tryT=0;const stopTry=()=>{clearTimeout(tryT);tryT=0};
+let tries=0,after=null; // after: what the player asked for while we were still trying
+async function openParty(code,n=0){stopTry();if(net.busy&&!net.room){after={code};note('لحظة…');return}tries=n;
+  if(!net.lobby||net.busy||net.room||!S||mode==='load')return;const host=!code;if(net.lobby.web)net.lobby.host=host;code=host?net.lobby.web?myCode(8):digits(6):typed(code);if(!/^[a-z0-9]{4,8}$/.test(code)){note(SAY.invalid_argument);return}
   net.busy=true;note(host?'نجهّز فريقك…':'نبحث عن الفريق…');drawTeam();
   try{
     save();const room=await net.lobby.join('nite-'+code),ex=await net.lobby.join('nite-'+code+'-x');
     Object.assign(net,{room,ex,code,host,ready:host,hid:null,won:{},out:[],seq:0,seen:{},snap:{},ask:null,parts:[],hold:null,gone:0,same:false,joined:performance.now()});
     room.onPeers(()=>{},e=>closeParty(e&&e.code==='ended'?'انتهى الفريق. رجعت إلى عالمك.':'انقطع الاتصال بالفريق.'));ex.onPeers(()=>{},()=>closeParty('انقطع الاتصال بالفريق.'));
     if(host){net.busy=false;note('فريقك جاهز! ادعُ أصدقاءك.')}else{net.own=JSON.parse(JSON.stringify({...S,edits:[...wed[0]],ew:wed.slice(1).map(m=>[...m])}));net.ask=[rid(4),0];await ex.presence({q:net.ask})}
-    lobbyMe();
-  }catch(e){if(!net.lobby.web)net.lobby.join('nite-'+code).then(r=>r.leave(),()=>{}).catch(()=>{});net.room=net.ex=null;net.busy=false;note(SAY[e&&e.code]||SAY.upstream_error)}
+    tries=0;lobbyMe();
+    if(after){const a=after;after=null;await closeParty('');if(!a.stop)return openParty(a.code)}
+  }catch(e){if(!net.lobby.web)net.lobby.join('nite-'+code).then(r=>r.leave(),()=>{}).catch(()=>{});net.room=net.ex=null;net.busy=false;if(after){const a=after;after=null;tries=0;if(a.stop){note('');drawTeam();return}return openParty(a.code)}
+    if(host&&e&&e.code==='taken'&&n<2){store('sudasia-code',digits(8));return openParty(undefined,n+1)}
+    if(!host&&net.lobby.web&&e&&['no_party','service','blocked'].includes(e.code)&&n<25){note((e.code==='no_party'?'صاحب العالم لم يبدأ الفريق بعد. ':'الاتصال صعب الآن. ')+'نحاول وحدنا… اترك هذه الصفحة مفتوحة. (الرمز '+code+')');tryT=setTimeout(()=>openParty(code,n+1),2500);drawTeam();return}note(SAY[e&&e.code]||SAY.upstream_error)}
   drawTeam();
 }
 async function closeParty(why){
@@ -1364,11 +1371,11 @@ $('mv').onclick=()=>{$('movep').hidden=false;$('mvyes').hidden=true;mvNote('');$
 $('mvc').onclick=async()=>{if(net.room){mvNote('اخرج من الفريق أولًا.');return}try{$('mvo').value=await worldOut()}catch(e){mvNote('لا يوجد عالم محفوظ بعد. العب قليلًا أولًا.');return}mvNote(await copyFrom($('mvo'))?'نسخت رمز عالمك. الصقه في النسخة الأخرى من اللعبة.':'الرمز محدد. اضغط Ctrl و C لتنسخه.')};
 $('mvl').onclick=async()=>{if(net.room){mvNote('اخرج من الفريق أولًا.');return}try{bring=await worldIn($('mvi').value)}catch(e){bring=null;mvNote('هذا الرمز غير صحيح أو ناقص. انسخه كاملًا.');return}mvNote('وجدت عالمًا في اليوم '+(+bring.day||1)+'. سنضيفه إلى عوالمك، ولن يُحذف شيء.');$('mvyes').hidden=false};
 $('mvyes').onclick=async()=>{const d=bring;if(!d)return;bring=null;$('mvyes').hidden=true;if(worlds.length>=12){mvNote('عندك 12 عالمًا. احذف واحدًا أولًا.');return}if(S&&S.p&&worlds.length)save();cur=rid(6);SAVE='sudasia-save-'+cur;canSave=true;d.name=(typeof d.name==='string'?d.name.slice(0,18):'')||'عالم منقول';d.free=d.free?1:0;d.diff=[0,1,2].includes(d.diff)?d.diff:1;$('movep').hidden=true;await start(d);save()};
-$('mk').onclick=()=>openParty();$('jn').onclick=()=>openParty($('jc').value);$('jc').onkeydown=e=>{if(e.key==='Enter')openParty($('jc').value)};$('lv').onclick=()=>closeParty(net.host?'أنهيت الفريق.':'رجعت إلى عالمك.');
+$('mk').onclick=()=>openParty();$('teamx').addEventListener('click',()=>{if(tryT){stopTry();tries=0;note('')}else if(net.busy&&tries)after={stop:1}});$('jn').onclick=()=>openParty($('jc').value);$('jc').onkeydown=e=>{if(e.key==='Enter')openParty($('jc').value)};$('lv').onclick=()=>closeParty(net.host?'أنهيت الفريق.':'رجعت إلى عالمك.');
 function row(n,s,...bs){const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('small');b.textContent=n;t.textContent=s;d.append(b,t);for(const w of bs)if(w&&w[0]){const[l,f]=w,q=document.createElement('button');q.textContent=l;q.onclick=f;d.append(q)}return d}
 function drawTeam(){
   if($('teamp').hidden)return;const L=net.lobby,r=net.room;$('tnet').textContent=L?'':net.why==='wait'?'نتصل… قد يحتاج هذا دقيقة.':'اللعب مع الأصدقاء لا يعمل هنا الآن. '+(window.PEER_WEB?'':'سجّل الدخول في claude.ai، وافتح اللعبة من دعوة صاحبها. ')+'يمكنك أن تلعب وحدك.';
-  $('tnone').hidden=!L||!!r||net.busy;$('tin').hidden=!r||net.busy;$('code').value=net.code.toUpperCase();$('lv').textContent=net.host?'أنهِ الفريق':'اخرج من الفريق';
+  $('tnone').hidden=!L||!!r||net.busy&&!tries;$('tin').hidden=!r||net.busy;$('code').value=net.code.toUpperCase();$('lv').textContent=net.host?'أنهِ الفريق':'اخرج من الفريق';
   $('mem').replaceChildren(row(nick,net.host?'أنت · صاحب العالم':'أنت'),...[...net.mates.values()].map(m=>row(m.n,m.host?'صاحب العالم':'في الفريق',m.u&&m.w===S.w&&net.ready&&['اذهب إليه',()=>{dismount();P.copy(m.to);P.y+=.1;vel.set(0,0,0);peak=P.y;note('أنت الآن قرب '+m.n+'.')}])));
   const on=L?others(L).filter(p=>p.presence&&p.presence.n):[],inv=p=>r&&![...net.mates.values()].some(m=>m.k===p.presence.fk)&&(p.presence.b?null:['ادعُه',()=>invite(p)]);
   $('fr').replaceChildren(...friends.map(f=>{const p=on.find(q=>q.presence.fk===f.k);return row(f.n,p?p.presence.b?'متصل · في فريق':'متصل الآن':'غير متصل',p&&inv(p)||[],['احذف',()=>{friends=friends.filter(q=>q!==f);store('sudasia-friends',friends);drawTeam()}])}));if(!friends.length)$('fr').textContent='لا يوجد أصدقاء بعد.';
@@ -1378,7 +1385,9 @@ function drawTeam(){
 setInterval(()=>{try{netTick()}catch(e){console.error(e)}},80);
 // ---------- Start ----------
 const wait=()=>new Promise(r=>setTimeout(r,0));
-let entered=false;
+let entered=false;const JOIN=/^#join=([a-z0-9]{4,8})$/;
+function byLink(c){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}$('worldp').hidden=true;openTeam();const t=setInterval(()=>{if(!net.lobby||mode==='load')return;clearInterval(t);if(!net.room)openParty(c)},200)}
+addEventListener('hashchange',()=>{const j=JOIN.exec(location.hash);if(!j||!entered)return;if(net.room){if(net.code===j[1])return;closeParty('ننتقل إلى الفريق الآخر.').then(()=>byLink(j[1]));return}if(mode==='play'||mode==='bag')pause();byLink(j[1])});
 async function start(d){
   mode='load';$('load').hidden=$('loadt').hidden=false;$('btns').hidden=true;
   mobs.forEach(m=>scene.remove(m.g));mobs=[];shots.forEach(q=>scene.remove(q.g));shots=[];lights.clear();dirty.clear();
@@ -1387,7 +1396,7 @@ async function start(d){
   if(has('armor')&&!S.wear.chest&&!S.done.wear)S.wear.chest='armor';if(has('cloak')&&!S.wear.back&&!S.done.wear)S.wear.back='cloak';
   if(S.beat[1]&&!has('fireheart'))give('fireheart',1,1);if(S.beat[2]&&!has('iceheart'))give('iceheart',1,1);if(S.beat[3]&&!S.pet&&!S.egg&&!has('egg'))give('egg',1,1);boss=null;ride=false;
   await enter(0,bar);
-  ui=1;shown='';mode='menu';$('load').hidden=$('loadt').hidden=true;$('btns').hidden=false;$('go').textContent=d?'أكمل اللعب':'ابدأ اللعب';if(d&&worlds.length>1)$('sub').textContent=worlds.find(w=>w.id===cur)?.n||'';if(!entered){entered=true;const j=/^#join=([a-z0-9]{4,8})$/.exec(location.hash);if(j){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openTeam();const t=setInterval(()=>{if(!net.lobby)return;clearInterval(t);if(!net.room)openParty(j[1])},200)}else if(!window.NOINTRO&&!net.room)openWorlds()}
+  ui=1;shown='';mode='menu';$('load').hidden=$('loadt').hidden=true;$('btns').hidden=false;$('go').textContent=d?'أكمل اللعب':'ابدأ اللعب';if(d&&worlds.length>1)$('sub').textContent=worlds.find(w=>w.id===cur)?.n||'';if(!entered){entered=true;const j=JOIN.exec(location.hash);if(j)byLink(j[1]);else if(!window.NOINTRO&&!net.room)openWorlds()}
 }
 async function enter(from,bar){
   mobs.forEach(m=>scene.remove(m.g));mobs=[];letGo();clearFx();boss=null;lights.clear();dirty.clear();edits=wed[S.w];const step=async p=>{if(bar)bar.style.width=p+'%';await wait()};

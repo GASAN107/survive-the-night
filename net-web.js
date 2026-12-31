@@ -57,7 +57,7 @@ async function hostLink(code){
   // either way in is enough; the relays keep listening beside the direct one
   const direct=opened(p).then(()=>{keepUp(p)}),side=secret(code).then(sec=>new Promise((y,n)=>{setTimeout(()=>n(bad('service')),15000);for(const u of RELAYS())relays.push(relay(u,sec,'/h',(o,R)=>{if(typeof o.f!=='string'||!/^g[a-z0-9]{9}$/.test(o.f)||!o.d||typeof o.d!=='object')return;const id=o.f,to='/g/'+id;
       if(o.d.t==='q'){R.say(to,{f:me,d:{t:'a'}});return}let c=lines.get(R.url+id);if(!c||!c.open){if(o.d.t!=='h')return;if(lines.size>40)for(const[k,q]of lines)if(!q.open)lines.delete(k);if(lines.size>40)return;c=pipe(R,to,me);lines.set(R.url+id,c);meet(c)}c.fire('data',o.d)},()=>y()))}));
-  L.side=side;try{await Promise.any([direct,side])}catch(e){p.destroy();relays.forEach(q=>q.close());throw bad('service')}return L}
+  L.side=side;let taken=false;direct.catch(e=>{taken=e.code==='taken'});try{await Promise.any([direct,side.then(()=>Promise.race([direct.catch(()=>{}),new Promise(y=>setTimeout(y,2500))]))]);if(taken)throw 0}catch(e){p.destroy();relays.forEach(q=>q.close());throw bad(taken?'taken':'service')}return L}
 async function guestLink(code){
   const me='g'+rnd(9),p=new Peer(opts());p.on('error',()=>{});let up=null;const online=()=>up||(up=opened(p,8000).then(()=>keepUp(p)));online().catch(()=>{});
   const L={code,me,users:0,w:null,done:false};L.rooms=[0,1].map(i=>makeRoom(i,me,d=>L.w?.put('p'+i,{t:'p',r:i,d})));
