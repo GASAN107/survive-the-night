@@ -125,4 +125,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 .touch.pal #top{left:calc(max(14px,env(safe-area-inset-left)) + 242px)}
 #wmk{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 8px var(--paper)}.mod button.big{margin-top:6px}
 .mod button.big{flex:1 0 100%!important;order:-1}
+/* an animated line over the picture makes the quick path stop for a second, so while it is on nothing in the game animates */
+.quick #hud *,.quick #fade,.quick #water,.quick .sheet *{animation:none!important;transition:none!important}
+#fpsv{margin:6px 0;font-size:15px}
 .web #nowon{display:none}

@@ -92,11 +92,11 @@ function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE));return d&
 // On many Windows laptops handing each finished frame to the browser costs more than drawing it (measured: 30 frames a second
 // for an empty picture, 60 with this). So on Windows with a real graphics card the picture goes straight to the screen. "العرض السريع" turns it off.
 const cv=$('view'),phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent),gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl',{powerPreference:'high-performance'}),x=g.getExtension('WEBGL_debug_renderer_info'),n=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch(e){return''}})(),
-  canQuick=!phone&&/Windows/.test(navigator.userAgent)&&/Direct3D|D3D/i.test(gpu)&&!/swiftshader|basic render|warp/i.test(gpu),quick=canQuick&&!(()=>{try{return localStorage.getItem('sudasia-slowview')}catch(e){}})();let ren;
+  canQuick=!phone&&/Windows/.test(navigator.userAgent)&&/Direct3D|D3D/i.test(gpu)&&!/swiftshader|basic render|warp/i.test(gpu),quick=canQuick&&!(()=>{try{return localStorage.getItem('sudasia-slowview')}catch(e){}})();let ren;if(quick)document.documentElement.classList.add('quick');
 try{const at={alpha:false,antialias:true,depth:true,stencil:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:quick},context=cv.getContext('webgl2',at)||cv.getContext('webgl',at);ren=new THREE.WebGLRenderer({canvas:cv,...(context?{context}:{}),antialias:true,powerPreference:'high-performance'})}catch(e){$('loadt').textContent='المتصفح لا يستطيع تشغيل الرسوم ثلاثية الأبعاد. جرّب متصفح Chrome أو Edge.';throw e}
 const coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||/iPhone|iPad|Android/.test(navigator.userAgent);
 const strong=/RTX|GTX 1[0-9]{3}|RX [5-9]\d{3}|Apple M\d|Arc/i.test(gpu);
-let calm=3;let look0=(()=>{try{const o=JSON.parse(localStorage.getItem('sudasia-look'));return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),pick=[0,1,2].includes(look0.k)?look0.k:null,lv=Number.isInteger(look0.c)&&look0.c>=0&&look0.c<5?look0.c:coarse?2:strong?0:1,rs=1,gq=pick??Math.max(0,2-lv),pr=1;const ratio=()=>Math.min(devicePixelRatio||1,[coarse?1.25:1,1.25,1.75][gq],Math.sqrt([coarse?1.7e6:2.1e6,2.3e6,4.2e6][gq]/(innerWidth*innerHeight||1)));const FAR=[80,98,115],SPAN=[24,28,34];ren.setPixelRatio(pr=ratio());
+let calm=3;let look0=(()=>{try{const o=JSON.parse(localStorage.getItem('sudasia-look'));return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),pick=[0,1,2].includes(look0.k)?look0.k:null,lv=Number.isInteger(look0.c)&&look0.c>=0&&look0.c<6?look0.c:coarse?2:strong?0:1,rs=1,gq=pick??Math.max(0,2-lv),pr=1;const ratio=()=>Math.min(devicePixelRatio||1,[coarse?1.25:1,1.25,1.75][gq],Math.sqrt([coarse?1.7e6:2.1e6,2.3e6,4.2e6][gq]/(innerWidth*innerHeight||1)));const FAR=[80,98,115],SPAN=[24,28,34];ren.setPixelRatio(pr=ratio());
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.08,420);scene.add(cam);
 scene.fog=new THREE.Fog(0xffffff,38,115);
@@ -1125,7 +1125,7 @@ function draw(){
   if(!ui)return;ui=0;
   while(!guest()&&!S.free&&S.task<TASKS.length-1&&TASKS[S.task][1]()){S.task++;if(mode==='play'||mode==='bag')[523,659,784].forEach((f,i)=>tone(f,.3,.1,'triangle',f,i*.1))}
   $('taskt').textContent=guest()?'أنت في عالم '+(net.mates.get(net.hid)?.n||'صديقك')+'. ابنوا وقاتلوا معًا!':S.free?(touch?'ابنِ ما تريد! اضغط زر القفز مرتين لتطير.':'ابنِ ما تريد! اضغط Space مرتين لتطير.'):say4(TASKS[S.task][0]);$('day').textContent='اليوم '+S.day;$('seedn').textContent='\u2066'+S.got.length+' / '+S.seedN+'\u2069';
-  slots($('bar'));const k=S.bar[S.sel];$('name').textContent=k?I[k].n:'';if(k!==lastK){lastK=k;const u=document.createElement('p');u.id='use';u.textContent=k&&(I[k].act||USE[k])?about(k):'';$('use').replaceWith(u)}const gd=Math.round(guard()*100);$('guard').textContent=gd?'الحماية '+gd+'%':'';if(mode==='bag')(chestI!==null?drawChest:bloom?drawFlower:drawBag)();
+  slots($('bar'));const k=S.bar[S.sel];$('name').textContent=k?I[k].n:'';if(k!==lastK){lastK=k;const u=document.createElement('p');u.id='use';u.textContent=k&&(I[k].act||USE[k])?about(k):'';$('use').replaceWith(u);if(quick)setTimeout(()=>{if(u.isConnected)u.textContent=''},7000)}const gd=Math.round(guard()*100);$('guard').textContent=gd?'الحماية '+gd+'%':'';if(mode==='bag')(chestI!==null?drawChest:bloom?drawFlower:drawBag)();
 }
 function near(id){const [a,b]=toCell(P.x,P.z),y=Math.floor(P.y/H);let f=false;disc(clamp(a,8,W-9),clamp(b,8,D-9),5,(x,z)=>{for(let q=y-3;q<y+5;q++)if(get(x,q,z)===id)f=true});return f}
 const NN=k=>k==='star'?'المعدن الأسطوري':k==='petal'?'بتلات':I[k].n;
@@ -1635,19 +1635,23 @@ function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(pr=ratio()*rs
 let last=performance.now(),saveT=0,slow=0,frames=0,low=0,high=0,tried=null,capped=false,proof=false;
 // Automatic quality: fewer effects first, a softer picture only at the very end.
 // If a step down does not make it faster, the browser itself is holding the speed (battery saver), so go back to the clear picture.
-function level(n){const g=Math.max(0,2-n);if(gq!==g)setLook(g);rs=[1,1,1,.85,.75][n];sun.castShadow=n<4;calm=3;size()}
+function level(n){const g=Math.max(0,2-n);if(gq!==g)setLook(g);rs=[1,1,1,.85,.72,.55][n];sun.castShadow=n<4;calm=3;size()}
 function pace(raw){
   if(document.hidden||raw>.4)return;if(calm>0){calm-=raw;frames=slow=0;return}
-  frames++;slow+=raw;if(slow<1.5)return;const fps=frames/slow;frames=slow=0;if(Math.abs(ratio()*rs-pr)>.01)size();if(capped)return;
+  frames++;slow+=raw;if(slow<1.5)return;const fps=frames/slow;$('fpsv').textContent='السرعة: '+Math.round(fps)+' صورة في الثانية'+(gpu?' · '+gpu.replace(/^ANGLE \([^,]*, |\(0x.*$|Direct3D.*$/g,'').trim():'');frames=slow=0;if(Math.abs(ratio()*rs-pr)>.01)size();if(capped)return;
   if(proof){proof=false;if(fps<54&&pick===null&&lv===0){level(lv=1);keepLook();return}}
-  if(tried){const t=tried;tried=null;if(fps<t.fps*1.1){capped=true;if(pick===null)level(lv=t.lv);else{rs=1;size()}keepLook();return}keepLook()}
-  if(fps<48){high=0;if(++low<2&&fps>30)return;low=0;if(pick===null?lv<4:rs===1){tried={fps,lv};if(pick===null)level(++lv);else{rs=.85;calm=2;size()}}}
+  if(tried){const t=tried;tried=null;if(fps<t.fps*1.1&&t.fps>27){capped=true;if(pick===null)level(lv=t.lv);else{rs=1;size()}keepLook();return}keepLook()}
+  if(fps<48){high=0;if(++low<2&&fps>30)return;low=0;if(pick===null?lv<5:rs===1){tried={fps,lv};if(pick===null)level(++lv);else{rs=.85;calm=2;size()}}}
   else{low=0;if(pick===null&&lv===1&&!rose&&!coarse&&fps>57&&++high>4){high=0;rose=proof=true;level(lv=0);keepLook()}}
 }
+// a slow computer draws fewer frames, but time in the game must not slow down: the missed moments are played without drawing them
+function catchUp(dt){clock+=dt;S.time+=dt/DAY;movePlayer(dt);cool=Math.max(0,cool-dt);gunT=Math.max(0,gunT-dt);stepMobs(dt);stepShots(dt);stepWaves(dt);stepShield(dt);stepPet(dt);stepPal(dt);stepRope(dt);stepHoss(dt);stepDrops(dt);if(btn===1){aim();dig(dt)}eyeOff*=Math.exp(-dt*12)}
+// "العرض السريع" makes some computers stop for a whole second now and then. If that keeps happening, turn it off by itself.
+let gapN=0,gapT=0;function watchGaps(raw){if(!quick||mode!=='play'||document.hidden||!document.hasFocus())return;gapT+=raw;if(gapT>60){gapT=0;gapN=0}if(raw>.85&&raw<1.3&&++gapN===4){try{localStorage.setItem('sudasia-slowview','1')}catch(e){}save();log('حدّث الصفحة لتصير اللعبة أسرع.')}}
 let rose=look0.c>0;
 setLook(gq);if(pick===null)level(lv);
 function tick(now){
-  requestAnimationFrame(tick);const raw=(now-last)/1000;last=now;const dt=Math.min(.05,Math.max(0,raw));clock+=dt;if(!S||mode==='load'||mode==='travel')return;
+  requestAnimationFrame(tick);const raw=(now-last)/1000;last=now;watchGaps(raw);let dt=Math.min(.25,Math.max(0,raw));if(S&&mode==='play'&&dt>.05){const n=Math.ceil(dt/.05);dt/=n;for(let i=1;i<n&&mode==='play';i++)catchUp(dt)}else dt=Math.min(.05,dt);clock+=dt;if(!S||mode==='load'||mode==='travel')return;
   if(mode==='play'){
     movePlayer(dt);cool=Math.max(0,cool-dt);gunT=Math.max(0,gunT-dt);
     for(let i=S.grow.length;i--;){const g=S.grow[i];g[1]-=dt;if(g[1]<=0&&S.w)g[1]=1;else if(g[1]<=0){const y=g[0]/N|0,r=g[0]%N;S.grow.splice(i,1);if(cells[g[0]]===20)setCell(r%W,y,r/W|0,19)}}
