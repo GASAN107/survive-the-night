@@ -128,4 +128,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 /* an animated line over the picture makes the quick path stop for a second, so while it is on nothing in the game animates */
 .quick #hud *,.quick #fade,.quick #water,.quick .sheet *{animation:none!important;transition:none!important}
 #fpsv{margin:6px 0;font-size:15px}
+#mapp .sheet{max-width:min(720px,96vw)}#mapc{display:block;margin:8px auto 0;width:min(100%,72vh);aspect-ratio:1;border-radius:16px}
+#mapp{z-index:3}#chat{position:absolute;left:78px;bottom:150px;width:min(420px,44vw);display:grid;gap:6px;pointer-events:none}#says{display:grid;gap:4px;justify-items:start}#says p{margin:0;background:#3a1f3dd9;color:#fff;border-radius:12px;padding:5px 12px;font-size:16px;line-height:1.4;overflow-wrap:anywhere}#says b{color:#ffd76a}
+#sayp{pointer-events:auto;background:#fff4e6;border-radius:16px;padding:10px;display:grid;gap:4px}#sayp[hidden]{display:none}#sayf{display:flex;gap:6px}#sayt{flex:1;min-width:0;font:inherit;font-size:17px;padding:8px 12px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);background:#fff;user-select:text}#sayf button{padding:6px 14px;font-size:15px}#sayp small{color:var(--ink);font-size:13px;text-shadow:none}
+@media(max-height:520px){.touch #chat{left:auto;right:max(14px,env(safe-area-inset-right));bottom:auto;top:52px;width:44vw}}
+.touch.say #top{left:calc(max(14px,env(safe-area-inset-left)) + 242px)}.touch.say.pal #top{left:calc(max(14px,env(safe-area-inset-left)) + 300px)}
 .web #nowon{display:none}

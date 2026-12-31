@@ -1,6 +1,6 @@
 'use strict';
 // ---------- World data: six-sided cells in odd-row offset coordinates ----------
-const W=288,D=288,OFF=64,HT=48,N=W*D,R=.65,H=.75,SX=R*Math.sqrt(3),SZ=R*1.5,SEA=10,SEAY=SEA*H-.16;
+const W=1024,D=1024,OFF=368,HT=48,N=W*D,R=.65,H=.75,SX=R*Math.sqrt(3),SZ=R*1.5,SEA=10,SEAY=SEA*H-.16;
 const cells=new Uint8Array(N*HT),tops=new Uint8Array(N);
 const AP=SX/2; // hexagon apothem
 const EVEN=[[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]],ODD=[[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]];
@@ -164,6 +164,10 @@ function veins(wd){
 }
 const hidden=new Uint8Array(N);
 return(s,wd)=>{generate(s,wd);veins(wd);return{cells,spawn,decor,seedSpots,portals,arena,starOre,W,N}}})();
+// The first big map (288 cells wide) lies in the middle, made exactly as before so older worlds stay the same.
+const MID=(()=>{const W=288,D=288,OFF=64,N=W*D,cells=new Uint8Array(N*HT),landCol=new Uint8Array(N),at=(x,y,z)=>x+z*W+y*N;
+let spawn,decor,seedSpots,portals,arena,starOre;
+function disc(x,z,r,f){for(let b=z-r;b<=z+r;b++)for(let a=x-r-1;a<=x+r+1;a++){const d=hexDist(x,z,a,b);if(d<=r&&a>0&&b>0&&a<W-1&&b<D-1)f(a,b,d)}}
 function generate(s,wd=0){
   const g=HEART(s,wd),mx=OFF*SX,mz=OFF*SZ,mv=p=>[p[0]+mx,p[1],p[2]+mz];cells.fill(0);
   if(wd!==3)for(let z=0;z<D;z++)for(let x=0;x<W;x++){cells[at(x,0,z)]=24;cells[at(x,1,z)]=cells[at(x,2,z)]=4}
@@ -211,7 +215,83 @@ function bridges(){
       if(!h){sea++;disc(x,z,1,(a,b,d)=>{if(!landCol[a+b*W]&&!cells[at(a,SEA,b)]){cells[at(a,SEA,b)]=6}});if(sea%16===1)for(let y=1;y<SEA;y++)if(!cells[at(x,y,z)])cells[at(x,y,z)]=5;if(sea%36===18){const[a,b]=[x+Math.round(-uz*1.4),z+Math.round(ux*1.4)];for(let y=SEA;y<SEA+3;y++)cells[at(a,y,b)]=5;cells[at(a,SEA+3,b)]=12}}
       else if(l-t<36)done=true}}
 }
+return(s,wd)=>{generate(s,wd);return{cells,spawn,decor,seedSpots,portals,arena,starOre,isleAt,W,N}}})();
+// ---------- The wide world: green plains, forests, deserts, snow, dark lava land and high mountains all round the old map ----------
+const biomeOf=new Uint8Array(N),BIO=['المروج','الغابة الكبيرة','الصحراء','أرض الثلج','أرض الحمم','الجبال العالية'];
+function generate(s,wd=0){
+  if(wd===SPACE)return moon(s);
+  const g=MID(s,wd),mx=OFF*SX,mz=OFF*SZ,mv=p=>[p[0]+mx,p[1],p[2]+mz];cells.fill(0);
+  if(wd!==3){cells.fill(24,0,N);cells.fill(4,N,N*3)}
+  for(let y=0;y<HT;y++)for(let z=0;z<g.W;z++){const a=z*g.W+y*g.N;cells.set(g.cells.subarray(a,a+g.W),at(OFF,y,z+OFF))}
+  spawn=mv(g.spawn);seedSpots=g.seedSpots.map(mv);decor=g.decor.map(d=>[d[0]+OFF,d[1],d[2]+OFF,d[3]]);portals=g.portals.map(q=>({...q,x:q.x+mx,z:q.z+mz}));arena=g.arena&&{...g.arena,x:g.arena.x+mx,z:g.arena.z+mz};
+  starOre=g.starOre.map(i=>{const r=i%g.N;return at(r%g.W+OFF,i/g.N|0,(r/g.W|0)+OFF)});
+  if(!wd)wild(s,g.isleAt);seed=s;lands();
+}
+// highest solid block of every column that is not a plant or a building piece: is it above the sea?
+function lands(){landCol.fill(0);for(let y=SEA,i=0;y<HT;y++){const e=(y+1)*N;for(i=y*N;i<e;i++){const c=cells[i];if(c&&!(c===5||c>=7&&c<=9||c>=12&&c<=14||c===19))landCol[i-y*N]=1}}}
+function wild(s,gates){
+  seed=s^0x51ac3b;const G=4,GW=W/G+2,grid=(f)=>{const o=new Float32Array(GW*GW);for(let z=0;z<GW;z++)for(let x=0;x<GW;x++)o[x+z*GW]=f(x*G,z*G);return o},
+    gc=grid((x,z)=>fbm(x/92,z/92,300)),gt=grid((x,z)=>n2(x/150,z/150,320)*.75+n2(x/47,z/47,321)*.25),gm=grid((x,z)=>n2(x/140,z/140,330)*.75+n2(x/43,z/43,331)*.25),gr=grid((x,z)=>1-Math.abs(fbm(x/58,z/58,340)*2-1)),
+    lerp=(o,x,z)=>{const a=x>>2,b=z>>2,u=(x&3)/4,v=(z&3)/4,i=a+b*GW;return(o[i]*(1-u)+o[i+1]*u)*(1-v)+(o[i+GW]*(1-u)+o[i+GW+1]*u)*v};
+  const hs=new Uint8Array(N),t1=new Uint8Array(N),t2=new Uint8Array(N),t3=new Uint8Array(N),E=OFF+288;biomeOf.fill(0);
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+    if(x>=OFF&&x<E&&z>=OFF&&z<E)continue;const i=x+z*W,dx=Math.max(OFF-x,x-E+1,0),dz=Math.max(OFF-z,z-E+1,0),d0=Math.hypot(dx,dz),d=d0<70?d0-n2(x/25,z/25,360)*34:d0,e=Math.min(x,z,W-1-x,D-1-z)-n2(x/21,z/21,361)*12;
+    const l=(lerp(gc,x,z)-.43)*7*clamp((d-7)/16)*clamp((e-5)/14)-(1-clamp((d-7)/16))*1.5-(1-clamp((e-5)/14))*1.5;
+    if(l<-.9)continue;const te=lerp(gt,x,z),mo=lerp(gm,x,z),rg=lerp(gr,x,z),n=n2(x/11,z/11,350);
+    let k=te>.6?mo>.52?4:2:te<.4?3:mo>.55?1:mo<.36?5:0;if(l<=0){if(k===4||k===5)k=0}biomeOf[i]=k;
+    let h=l>0?SEA+Math.min(3,l*6)+n*(k===2?3:4)*clamp(l*3):SEA+Math.max(-7,l*8);
+    if(l>.1){const up=clamp((l-.1)*2);h+=Math.pow(clamp(rg*1.7-.85),1.5)*(k===5?26:k===4?20:k===3?15:k===2?4:7)*up;if(k===2)h+=Math.abs(Math.sin(x*.16+n*4+z*.05))*2*up}
+    h=clamp(Math.round(h),2,40);hs[i]=h;if(h<=3)continue;
+    if(h<=SEA+1){t1[i]=t2[i]=4;t3[i]=3}
+    else if(k===2){t1[i]=t2[i]=4;t3[i]=h>20?13:3}
+    else if(k===3){t1[i]=16;t2[i]=h>24?27:2;t3[i]=3}
+    else if(k===4){t1[i]=hash(x,z,8)>.93?26:25;t2[i]=25;t3[i]=29}
+    else if(h>30){t1[i]=16;t2[i]=t3[i]=3}else if(h>22||k===5&&h>19){t1[i]=t2[i]=t3[i]=3}
+    else{t1[i]=1;t2[i]=2;t3[i]=3}
+  }
+  for(let y=1;y<41;y++){const o=y*N;for(let i=0;i<N;i++){const h=hs[i];if(y<h&&h>3)cells[o+i]=y===h-1?t1[i]:y>=h-3?t2[i]:t3[i]}}
+  // ore veins
+  let q=0;const rn=()=>hash(q++,7,5151),rock=c=>c===3||c===29||c===13;
+  const lay=(id,count,len,ok)=>{for(let k=0;k<count;k++){let x=6+(rn()*(W-12)|0),z=6+(rn()*(D-12)|0);const h=hs[x+z*W];if(h<6)continue;let y=1+(rn()*(h-1)|0);if(!rock(cells[at(x,y,z)])||!ok(y,h))continue;for(let j=0;j<len;j++){if(x>1&&z>1&&x<W-2&&z<D-2&&y>0&&y<HT&&rock(cells[at(x,y,z)])){cells[at(x,y,z)]=id;if(id===32)starOre.push(at(x,y,z))}const d=rn()*8|0;if(d<6){const o=nb(z,d);x+=o[0];z+=o[1]}else y+=d===6?1:-1}}};
+  lay(17,30000,7,()=>true);lay(18,16000,6,()=>true);lay(30,7000,5,()=>true);lay(31,3500,4,(y,h)=>y<=5||h-y>=6);lay(32,60,1,(y,h)=>y<=3||h-y>=9);
+  // trees, bushes and rocks of each land
+  const put=(x,y,z,c)=>{if(y>0&&y<HT&&x>1&&z>1&&x<W-2&&z<D-2){const i=at(x,y,z);if(!cells[i])cells[i]=c}};
+  const tree=(x,z,h,t,k,big)=>{for(let i=0;i<6;i++){const o=nb(z,i),j=x+o[0]+(z+o[1])*W;if(hs[j]>h+1||cells[j+(h+1)*N])return}for(let y=0;y<=t;y++)put(x,h+y,z,5);(big?[2,3,3,2,1]:[2,3,2,1]).forEach((R0,j)=>disc(x,z,R0,(a,b,q)=>{if(!(q===R0&&q>1&&hash(a,b,j+30)<.18))put(a,h+t-1+j,b,k)}))};
+  for(let z=5;z<D-5;z++)for(let x=5;x<W-5;x++){const i=x+z*W,h=hs[i];if(h<SEA+2)continue;const r=hash(x,z,21);if(r>.034&&r<.975)continue;const k=biomeOf[i],g=t1[i];
+    if(g===1){if(r<(k===1?.034:k===5?.008:.007))tree(x,z,h,(k===1?5:3)+(hash(x,z,22)*(k===1?4:3)|0),k===1?20:7+(hash(x>>5,z>>5,4)*3|0),k===1);else if(r>.985)cells[at(x,h,z)]=r>.994?19:20}
+    else if(k===2&&r>.997){const t=2+(hash(x,z,5)*3|0);for(let y=0;y<t;y++)put(x,h+y,z,20);if(t>3){const o=nb(z,hash(x,z,6)*6|0);put(x+o[0],h+1,z+o[1],20);put(x+o[0],h+2,z+o[1],20)}}
+    else if(k===3&&g===16){if(r<.006)tree(x,z,h,4+(hash(x,z,22)*3|0),16);else if(r>.998)disc(x,z,1,(a,b,q)=>{for(let y=Math.min(h,hs[a+b*W]);y<h+3+hash(x,z,5)*5-(q?2:0);y++)put(a,y,b,27)})}
+    else if(k===4&&r>.9965)disc(x,z,1,(a,b,q)=>{for(let y=Math.min(h,hs[a+b*W]);y<h+3+hash(x,z,5)*6-(q?2+hash(a,b,6)*3:0);y++)put(a,y,b,!q&&y>h+4?26:29)})
+    else if(g===3&&r>.995)disc(x,z,1,(a,b,q)=>{for(let y=Math.min(h,hs[a+b*W]);y<h+2-q;y++)put(a,y,b,3)});
+  }
+  // places worth finding: huts, look-out towers with ore, desert pyramids
+  places=[];const flat=(x,z,R0)=>{let lo=99,hi=0;disc(x,z,R0,(a,b)=>{const h=hs[a+b*W];lo=Math.min(lo,h);hi=Math.max(hi,h)});return lo>SEA+1&&hi-lo<4?hi:0},
+    set=(x,y,z,c)=>{if(y>0&&y<HT)cells[at(x,y,z)]=c},base=(x,z,R0,h,c)=>disc(x,z,R0,(a,b)=>{for(let y=Math.max(1,hs[a+b*W]-2);y<h;y++)set(a,y,b,c);for(let y=h;y<h+12;y++)set(a,y,b,0)});
+  for(let bz=0;bz<13;bz++)for(let bx=0;bx<13;bx++){for(let t=0;t<9;t++){const x=20+bx*78+(hash(bx,bz,60+t)*56|0),z=20+bz*78+(hash(bx,bz,80+t)*56|0);if(x>W-20||z>D-20||x>OFF-14&&x<E+14&&z>OFF-14&&z<E+14)continue;const k=biomeOf[x+z*W],R0=k===2?8:5,h=flat(x,z,R0);if(!h||h>32)continue;
+    if(k===2){base(x,z,8,h,4);for(let l=0;l<8;l++)disc(x,z,8-l,(a,b,d)=>{if(l>3||d>2||d===8-l)set(a,h+l,b,d===8-l&&l%3===2?17:4)});disc(x,z,1,(a,b,d)=>{if(!d)set(a,h,b,31);else set(a,h,b,30)});for(let a=x+1;a<x+10;a++)for(let y=0;y<3;y++)if(a>x+2)set(a,h+y,z,0);set(x,h+3,z,12);places.push([x,z,2])}
+    else if(k===4||k===5||hash(bx,bz,99)<.4){const w=k===4?29:k===3?27:10;base(x,z,3,h,w);for(let y=0;y<9;y++)disc(x,z,3,(a,b,d)=>{if(d===3&&!(b===z&&a>x&&y<3)&&!(y===5&&hash(a,b,7)<.5))set(a,h+y,b,w)});disc(x,z,3,(a,b,d)=>{set(a,h+8,b,d?w:12);if(d===3&&((a+b)&1))set(a,h+9,b,w)});set(x-1,h,z,30);set(x-1,h+1,z,18);set(x,h,z-1,17);set(x-1,h,z+1,k===5?31:30);set(x,h+3,z,12);places.push([x,z,1])}
+    else{for(let v=0;v<3;v++){const a=x+Math.round(Math.cos(v*2.1+hash(x,z,1)*3)*(v?12:0)),c=z+Math.round(Math.sin(v*2.1+hash(x,z,1)*3)*(v?12:0)),y0=v?flat(a,c,4):h;if(!y0)continue;const w=[13,6,10][v],f=[15,14,15][v];base(a,c,4,y0,2);disc(a,c,4,(p,o)=>set(p,y0-1,o,k===3?16:1));for(let y=0;y<4;y++)disc(a,c,3,(p,o,d)=>{if(d===3&&!(o===c&&p>a&&y<3))set(p,y0+y,o,y===1&&hash(p,o,5)<.35?11:w);else if(!y)set(p,y0-1,o,6)});disc(a,c,3,(p,o)=>set(p,y0+4,o,f));disc(a,c,1,(p,o)=>set(p,y0+5,o,f));set(a-1,y0,c-1,v===1?22:21);set(a,y0+3,c,12)}places.push([x,z,0])}
+    break}}
+  // plank bridges from the eight gate islands out to the wide lands
+  for(const o of gates)if(o.to){const X=o.x+OFF,Z=o.z+OFF,l=Math.hypot(X-512,Z-512),ux=(X-512)/l,uz=(Z-512)/l;let sea=0;for(let t=10;t<190;t+=.5){const wob=Math.sin(t/9)*2.2*clamp((t-14)/10),x=Math.round(X+ux*t-uz*wob),z=Math.round(Z+uz*t+ux*wob);if(x<8||z<8||x>W-9||z>D-9||hs[x+z*W]>SEA)break;let top=0;for(let y=SEA;y<HT;y++)if(cells[at(x,y,z)]){top=1;break}if(top&&!sea)continue;
+      sea++;disc(x,z,1,(a,b)=>{if(hs[a+b*W]<=SEA&&!cells[at(a,SEA,b)])cells[at(a,SEA,b)]=6});if(sea%16===1)for(let y=1;y<SEA;y++)if(!cells[at(x,y,z)])cells[at(x,y,z)]=5;if(sea%36===18){const a=x+Math.round(-uz*1.4),b=z+Math.round(ux*1.4);for(let y=SEA;y<SEA+3;y++)cells[at(a,y,b)]=5;cells[at(a,SEA+3,b)]=12}}}
+}
+let places=[];
+// ---------- Space (a mod): a grey land of craters under a black sky ----------
+const SPACE=9;
+function moon(s){
+  seed=s^0x77aa1;cells.fill(0);cells.fill(24,0,N);decor=[];seedSpots=[];portals=[];arena=null;starOre=[];places=[];biomeOf.fill(6);const hs=new Uint8Array(N),cr=[];let q=0;const rn=()=>hash(q++,3,9191);
+  for(let k=0;k<620;k++)cr.push([rn()*W,rn()*D,4+Math.pow(rn(),3)*26]);const f=new Float32Array(N);
+  for(const[x,z,R0]of cr){const e=Math.ceil(R0*1.5);if(Math.hypot(x-512,z-512)<R0*1.5+14)continue;for(let b=Math.max(0,z-e|0);b<Math.min(D,z+e);b++)for(let a=Math.max(0,x-e|0);a<Math.min(W,x+e);a++){const d=Math.hypot(a-x,b-z)/R0;if(d<1.5)f[a+b*W]+=(d<1?-(1-d*d)*Math.min(8,R0*.42)+d*d*2:2*(1.5-d)*2)}}
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const i=x+z*W,h=16+n2(x/34,z/34,1)*8+n2(x/9,z/9,2)*2.4+f[i]+Math.pow(clamp(n2(x/70,z/70,3)*2-1),1.4)*22;hs[i]=clamp(Math.round(Math.hypot(x-512,z-512)<9?mix(20,h,clamp((Math.hypot(x-512,z-512)-5)/4)):h),5,42)}
+  for(let y=1;y<43;y++){const o=y*N;for(let i=0;i<N;i++)if(y<hs[i])cells[o+i]=y>=hs[i]-2?28:y>=hs[i]-5?25:29}
+  const lay=(id,count,len)=>{for(let k=0;k<count;k++){let x=6+(rn()*(W-12)|0),z=6+(rn()*(D-12)|0),y=1+(rn()*(hs[x+z*W]+1)|0);for(let j=0;j<len;j++){if(x>1&&z>1&&x<W-2&&z<D-2&&y>0&&cells[at(x,y,z)]&&cells[at(x,y,z)]!==24){cells[at(x,y,z)]=id;if(id===32)starOre.push(at(x,y,z))}const d=rn()*8|0;if(d<6){const o=nb(z,d);x+=o[0];z+=o[1]}else y+=d===6?1:-1}}};
+  lay(18,20000,6);lay(30,12000,5);lay(31,9000,5);lay(32,260,2);
+  for(let k=0;k<900;k++){const x=8+(rn()*(W-16)|0),z=8+(rn()*(D-16)|0),t=2+rn()*6;if(Math.hypot(x-512,z-512)<16)continue;disc(x,z,1,(a,b,d)=>{for(let y=Math.min(hs[a+b*W],hs[x+z*W]);y<hs[x+z*W]+t-(d?2+hash(a,b,6)*2:0)&&y<HT;y++)cells[at(a,y,b)]=k%3?27:26})}
+  spawn=[cx(512,512),20*H,cz(512)];seed=s;lands();
+}
 function retop(i){let y=HT-1;while(y>0&&!cells[i+y*N])y--;tops[i]=y+1}
+function allTops(){tops.fill(1);for(let y=1;y<HT;y++){const o=y*N;for(let i=0;i<N;i++)if(cells[o+i])tops[i]=y+1}}
 // ---------- Painted surfaces ----------
 const T=256,AT=8,atlas=document.createElement('canvas');atlas.width=atlas.height=T*AT;
 function paint(){

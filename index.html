@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" type="image/png" href="icons/192.png">
-<link rel="stylesheet" href="style.css?v=242afd14">
+<link rel="stylesheet" href="style.css?v=47922174">
 </head>
 <body class="web">
 <div id="intro" aria-label="Owailes. Survive the Night"><div id="st" dir="ltr"><svg viewBox="0 0 120 120"><path d="M60 8 105 34v52L60 112 15 86V34z" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linejoin="round"/><circle cx="43" cy="56" r="13" fill="#fff4e6"/><circle cx="77" cy="56" r="13" fill="#fff4e6"/><circle cx="43" cy="56" r="5.500" fill="#231130"/><circle cx="77" cy="56" r="5.500" fill="#231130"/><path d="M60 64l7 9-7 8-7-8z" fill="#ff6f61"/></svg><b>Owailes</b></div><div id="nm" dir="ltr"><b>Survive</b><i>the</i><b>Night</b></div><p>نجهّز الجزر…</p></div>
@@ -43,8 +43,9 @@
       <button id="tToss" aria-label="ارمِ الغرض الذي في يدك"><svg viewBox="0 0 48 48"><path d="M8 34C12 18 22 11 34 15" stroke="#fff4e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 8"/><path d="M36 14 44 19v9l-8 5-8-5v-9z" fill="#ffc93c"/></svg></button>
       <button id="tRide" aria-label="اركب التنين أو انزل" hidden><svg viewBox="0 0 48 48"><path d="M5 30c4-14 12-21 21-20-3 4-3 7-1 10 5-5 11-6 18-3-6 2-9 6-10 11-6-1-10 1-13 6-2-5-7-7-15-4z" fill="#ff5a5f"/><circle cx="25" cy="29" r="5" fill="#ffe9c0"/></svg></button>
     </div>
-    <div id="tops"><button id="tAsk" aria-label="اسأل أفضل مساعد" hidden><svg viewBox="0 0 48 48"><path d="M24 6 40 15v18L24 42 8 33V15z" fill="#17a398"/><circle cx="18" cy="23" r="4" fill="#fff4e6"/><circle cx="30" cy="23" r="4" fill="#fff4e6"/><path d="M18 31q6 4 12 0" stroke="#fff4e6" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button><button id="tMenu" aria-label="القائمة"><svg viewBox="0 0 48 48"><path d="M16 11v26M32 11v26" stroke="#fff4e6" stroke-width="7" stroke-linecap="round"/></svg></button><button id="tBag" aria-label="الحقيبة"><svg viewBox="0 0 48 48"><path d="M9 20h30l-3 21H12z" fill="#ffc93c"/><path d="M16 20c0-14 16-14 16 0" fill="none" stroke="#fff4e6" stroke-width="5"/></svg></button><button id="tCam" aria-label="الكاميرا من الخلف"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8" fill="#fff4e6"/><path d="M10 42c0-11 6-16 14-16s14 5 14 16z" fill="#fff4e6"/></svg></button></div>
+    <div id="tops"><button id="tSay" aria-label="دردشة الفريق" hidden><svg viewBox="0 0 48 48"><path d="M7 10h34v22H24l-9 9v-9H7z" fill="#fff4e6"/><circle cx="16" cy="21" r="3" fill="#17a398"/><circle cx="24" cy="21" r="3" fill="#17a398"/><circle cx="32" cy="21" r="3" fill="#17a398"/></svg></button><button id="tAsk" aria-label="اسأل أفضل مساعد" hidden><svg viewBox="0 0 48 48"><path d="M24 6 40 15v18L24 42 8 33V15z" fill="#17a398"/><circle cx="18" cy="23" r="4" fill="#fff4e6"/><circle cx="30" cy="23" r="4" fill="#fff4e6"/><path d="M18 31q6 4 12 0" stroke="#fff4e6" stroke-width="3" fill="none" stroke-linecap="round"/></svg></button><button id="tMenu" aria-label="القائمة"><svg viewBox="0 0 48 48"><path d="M16 11v26M32 11v26" stroke="#fff4e6" stroke-width="7" stroke-linecap="round"/></svg></button><button id="tBag" aria-label="الحقيبة"><svg viewBox="0 0 48 48"><path d="M9 20h30l-3 21H12z" fill="#ffc93c"/><path d="M16 20c0-14 16-14 16 0" fill="none" stroke="#fff4e6" stroke-width="5"/></svg></button><button id="tCam" aria-label="الكاميرا من الخلف"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8" fill="#fff4e6"/><path d="M10 42c0-11 6-16 14-16s14 5 14 16z" fill="#fff4e6"/></svg></button></div>
   </div>
+  <div id="chat"><div id="says" aria-live="polite"></div><div id="sayp" hidden><form id="sayf"><input id="sayt" maxlength="100" autocomplete="off" aria-label="اكتب لفريقك" placeholder="اكتب لفريقك"><button>أرسل</button><button type="button" id="sayx">إغلاق</button></form><small>يراها فريقك فقط. لا تكتب اسمك الحقيقي أو رقمك أو عنوانك.</small></div></div>
   <div id="turn"><b>اقلب الجهاز بالعرض لتلعب</b></div>
   <div id="low">
     <div id="name"></div><p id="use"></p>
@@ -91,7 +92,7 @@
     <div id="btns" hidden>
       <button id="go" class="big">ابدأ اللعب</button>
       <button id="wb">عوالمي</button>
-      <button id="mdb">المودات</button>
+      <button id="mdb">المودات</button><button id="mapb">الخريطة</button>
       <button id="team">العب مع الأصدقاء</button>
       <button id="mv">انقل عالمك</button>
     </div>
@@ -109,6 +110,8 @@
       <div><dt><kbd>C</kbd></dt><dd>العباءة: درع يلتف حولك</dd></div>
       <div><dt><kbd>V</kbd></dt><dd>ترى شخصيتك من الخلف</dd></div>
       <div><dt><kbd>T</kbd></dt><dd>تسأل «أفضل مساعد»، إذا شغّلت المود</dd></div>
+      <div><dt><kbd>G</kbd></dt><dd>خريطة العالم</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>دردشة مع فريقك</dd></div>
       <div><dt><kbd>P</kbd></dt><dd>الفريق والأصدقاء</dd></div>
       <div><dt><kbd>M</kbd></dt><dd>الصوت</dd></div>
     </dl>
@@ -120,7 +123,7 @@
       <div><dt>زر السهم المنقط</dt><dd>ترمي ما في يدك. اضغط مطولًا لترمي الكل</dd></div>
       <div><dt>الشريط في الأسفل</dt><dd>المس الغرض لتمسكه</dd></div>
     </dl>
-    <div id="set"><div class="opt"><b>جودة الرسوم</b><span id="gq"><button>منخفضة</button><button>متوسطة</button><button>عالية</button><button>تلقائي</button></span></div><div class="opt"><b>الموسيقى</b><span class="vol"><input id="mvs" type="range" min="0" max="100" aria-label="صوت الموسيقى"><button id="mmu">إيقاف</button></span></div><p id="fpsv"></p><div class="opt"><b>العرض السريع</b><button id="qv">يعمل</button></div><div class="opt"><b>إحساس السرعة</b><button id="spd">يعمل</button></div></div>
+    <div id="set"><div class="opt"><b>جودة الرسوم</b><span id="gq"><button>منخفضة</button><button>متوسطة</button><button>عالية</button><button>تلقائي</button></span></div><div class="opt"><b>الموسيقى</b><span class="vol"><input id="mvs" type="range" min="0" max="100" aria-label="صوت الموسيقى"><button id="mmu">إيقاف</button></span></div><div class="opt"><b>دردشة الفريق</b><button id="sayo">تعمل</button></div><p id="fpsv"></p><div class="opt"><b>العرض السريع</b><button id="qv">يعمل</button></div><div class="opt"><b>إحساس السرعة</b><button id="spd">يعمل</button></div></div>
     <a id="tab" target="_blank" rel="noopener" hidden>افتح اللعبة في صفحة كاملة</a>
   </div>
 </div>
@@ -156,6 +159,12 @@
     <p>إضافات من صنعنا للعبتك. نزّل المود، ثم اضغط «العب به الآن».</p><p id="mdmsg" role="status"></p><div id="mdl"></div>
   </div>
 </div>
+<div id="mapp" class="panel" hidden>
+  <div class="sheet">
+    <header><h2>خريطة العالم</h2><button id="mapx">رجوع</button></header>
+    <p id="mapn"></p><canvas id="mapc" width="512" height="512"></canvas>
+  </div>
+</div>
 <div id="askp" class="panel" hidden>
   <div class="sheet">
     <header><h2>أفضل مساعد</h2><button id="askx">رجوع للعب</button></header>
@@ -177,9 +186,9 @@
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script>window.PEER_WEB=true</script>
-<script src="net-web.js?v=242afd14"></script>
-<script src="world.js?v=242afd14"></script>
-<script src="gfx.js?v=242afd14"></script>
-<script src="game.js?v=242afd14"></script>
+<script src="net-web.js?v=47922174"></script>
+<script src="world.js?v=47922174"></script>
+<script src="gfx.js?v=47922174"></script>
+<script src="game.js?v=47922174"></script>
 </body>
 </html>
