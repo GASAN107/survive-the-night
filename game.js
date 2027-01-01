@@ -17,6 +17,7 @@ const SLOTN={head:'الرأس',chest:'الصدر',feet:'القدمان',back:'ا
 for(let i=1;i<30;i++)if(i!==24&&i!==17&&i!==18&&i!==19)I['b'+i]={n:B[i].n,block:i};
 for(const i of[33,39,40])I['b'+i]={n:B[i].n,block:i};
 ['خشبي','حجري','بلّوري','ذهبي','ألماسي','أسطوري'].forEach((m,i)=>{I['sword'+(i+1)]={n:'سيف '+m,tool:'spear',lv:i+1,sw:1,dmg:[2.6,4,6,7.8,9.6,16][i]}});
+Object.assign(I,{gapple:{n:'التفاحة الذهبية',eat:6,heal:10,xh:[4,180]},oapple:{n:'تفاحة Owailes',eat:10,heal:10,xh:[10,600]}});
 Object.assign(I,{meat:{n:'لحم بقر',eat:2},steak:{n:'لحم مشوي',eat:8,heal:1},chop:{n:'لحم غنم',eat:2},grill:{n:'لحم غنم مشوي',eat:7,heal:1}});
 const COOK={meat:'steak',chop:'grill',berry:'roast'};
 // ---------- Mods: extra things made for this game. The player downloads one, then turns it on for a world ----------
@@ -50,6 +51,7 @@ Object.assign(USE,{meat:'من البقرة. اطبخه: امسكه واضغط ا
  bomb:'امسكها واضغط الزر الأيمن لترميها. تضرب الوحوش وتكسر القطع. لا ترمها قرب بيتك!',bigbomb:'انفجار كبير جدًا. ابتعد عن بيتك!',icebomb:'تجمّد الوحوش القريبة، ولا تكسر شيئًا.',bounce:'ارمها عند قدميك لتطير عاليًا!',firework:'تطير إلى السماء وتنفجر بالألوان.',
  drill:'يحفر الصخر بسرعة كبيرة. الزر الأيسر مطولًا.',saw:'يقطع الخشب بسرعة كبيرة. الزر الأيسر مطولًا.',hook:'انظر إلى مكان بعيد واضغط الزر الأيمن، فيسحبك إليه.',spyglass:'اضغط الزر الأيمن لترى البعيد، واضغط مرة أخرى للرجوع.',wand:'انظر إلى جانب قطعة واضغط الزر الأيمن. تبني 5 قطع مثلها مرة واحدة من حقيبتك.',springs:'البسه لتقفز عاليًا جدًا، ولا يؤذيك السقوط.',kit:'تشفيك بسرعة. الزر الأيمن لتستخدمها.'});
 const TOOLU={axe:'لقطع الخشب بسرعة. الزر الأيسر مطولًا.',pick:'لحفر الحجر والعنبر والبلّور. الزر الأيسر مطولًا.',spear:'سلاح. اضرب الوحوش بالزر الأيسر.'},SETU=['','','البس القطع الثلاث: النار تؤذيك نصف الأذى.','البس القطع الثلاث: الجليد لا يبطئك.','البس القطع الثلاث: تجد خامًا أكثر.','البس القطع الثلاث: ضربتك أقوى.','البس القطع الثلاث: لا نار ولا جليد ولا سقوط يؤذيك، وصحتك تعود بسرعة.'];
+Object.assign(USE,{gapple:'تعطيك 4 قلوب زيادة لمدة 3 دقائق، وتملأ صحتك. الزر الأيمن لتأكلها.',oapple:'أقوى طعام! تعطيك 10 قلوب زيادة لمدة 10 دقائق، وتملأ صحتك وطاقتك. الزر الأيمن لتأكلها.'});
 Object.assign(USE,{b33:'ضعه في فتحة ارتفاعها 3 قطع. الزر الأيمن يفتحه ويغلقه. الوحوش لا تفتح الأبواب!',b39:'ضعه على الأرض، واضغط عليه بالزر الأيمن لتحفظ أغراضك فيه.',b40:'ضعها على الأرض، واضغط عليها بالزر الأيمن لتعطي سلاحك أو أدواتك أو دروعك قوة سحرية.'});
 const say4=t=>!touch||!t?t:String(t).replace(/الزر الأيسر يضرب، وضغطة قصيرة بالأيمن/g,'زر الأداة يضرب، وضغطة قصيرة على الزر الأخضر').replace(/وضغطة قصيرة بالأيمن/g,'وضغطة قصيرة على الزر الأخضر').replace(/بالزر الأيمن/g,'بالزر الأخضر').replace(/الزر الأيمن/g,'الزر الأخضر').replace(/بالزر الأيسر/g,'بزر الأداة').replace(/الزر الأيسر/g,'زر الأداة').replace(/بزر E/g,'بزر الحقيبة').replace(/زر C/g,'زر الدرع').replace(/اضغط R/g,'اضغط زر التنين').replace(/Space/g,'زر القفز').replace(/Shift/g,'زر النزول').replace('مرّر الفأرة على','المس').replace('اسحب بالفأرة','اسحب بإصبعك').replace('. اضغط Ctrl و C لتنسخه','. اضغط عليه مطولًا لتنسخه');
 const about=k=>say4(about0(k)),about0=k=>I[k].pw?POWER[I[k].pw].n+' (قوة '+LVN[I[k].pl]+' من ٣): '+POWER[I[k].pw].u+' '+about(I[k].base):USE[k]||(I[k].wear?`تحمي ${SLOTN[I[k].wear]} بنسبة ${Math.round(I[k].def*100)}%. اضغط عليها في الحقيبة لتلبسها. ${SETU[I[k].set]}`:I[k].tool?TOOLU[I[k].tool]:'للبناء. امسكه واضغط الزر الأيمن لتضعه.');
@@ -63,7 +65,7 @@ const REC=[['b6',4,{b5:1}],['b21',1,{b6:4}],['axe1',1,{b6:3}],['pick1',1,{b6:4}]
  ['ammo',20,{b3:2,amber:1}],['pistol',1,{b3:4,amber:2},1],['smg',1,{gold:3,amber:3},1],['shotgun',1,{b6:3,gold:3},1],['sniper',1,{crystal:4,gold:3},1],['launcher',1,{diamond:3,gold:3,amber:4},1],
  ['bomb',4,{b3:3,amber:1}],['bigbomb',1,{bomb:4,dust:1},1],['icebomb',3,{b3:2,crystal:1},1],['bounce',4,{b3:2,petal:3}],['firework',3,{b6:1,petal:3}],
  ['drill',1,{gold:3,crystal:3,b3:4},1],['saw',1,{gold:2,crystal:2,b6:3},1],['hook',1,{b6:3,b3:3}],['spyglass',1,{b6:2,crystal:1},1],['wand',1,{b6:3,amber:2}],['springs',1,{wool:2,amber:3},1],['kit',2,{wool:1,berry:3}],
- ['roast',1,{berry:2},2],['pie',1,{berry:3,honey:1},2],['tea',1,{berry:1,dust:2},2],
+ ['gapple',1,{berry:4,gold:4},1],['oapple',1,{gapple:2,diamond:3},1],['roast',1,{berry:2},2],['pie',1,{berry:3,honey:1},2],['tea',1,{berry:1,dust:2},2],
  ['head1',1,{b6:4,petal:2},1],['chest1',1,{b6:8,petal:3},1],['feet1',1,{b6:3,petal:2},1],
  ['head2',1,{amber:4,b6:2},1],['chest2',1,{amber:7,b6:3},1],['feet2',1,{amber:3,b6:1},1],['head3',1,{crystal:4,amber:1},1],['chest3',1,{crystal:7,amber:2},1],['feet3',1,{crystal:3,amber:1},1],
  ['axe4',1,{b6:2,gold:3},1],['pick4',1,{b6:2,gold:3},1],['spear4',1,{b6:2,gold:3},1],['head4',1,{gold:4},1],['chest4',1,{gold:7},1],['feet4',1,{gold:3},1],
@@ -289,16 +291,17 @@ function movePlayer(dt){
   if(ground&&moving>1){const b0=Math.floor(bob/Math.PI);bob+=dt*moving*1.9;if(Math.floor(bob/Math.PI)!==b0){const [a,b]=toCell(P.x,P.z);puff(pitch0(get(a,Math.floor(P.y/H-.5),b))*.8,.07,.06)}}
   if(S.free){S.en=S.hp=10}else S.en=Math.max(0,S.en-dt*(run&&moving>3?.055:.022)*LV([.6,1,1.35]));
   if(S.en>6&&S.hp<10){regen+=dt;if(regen>(fullSet(6)?1:4)/(1+worn('g')*.3)){regen=0;S.hp=Math.min(10,S.hp+1);S.en-=.4;ui=1}}
+  if(S.xh){S.xh.t-=dt;if(S.xh.t<=0){S.xh=null;ui=1;log('انتهت القلوب الذهبية.')}else if(S.hp>=10&&S.xh.n<S.xh.m&&(xhT+=dt)>3){xhT=0;S.xh.n=Math.min(S.xh.m,S.xh.n+1);ui=1}}
   if(S.en<=0){starve+=dt;if(starve>6){starve=0;if(S.hp>1)harm(1,null,'أنت جائع! كُل شيئًا')}}
   hurtT=Math.max(0,hurtT-dt);
 }
-let airT=0;
+let airT=0,xhT=0;
 let backT=0;
 let bossing=false;const TOUGH=1.3; // every blow a boss lands is heavier
 function harm(n,from,why,hot){
   if(bossing)n*=TOUGH;
   if(ghosting)return;if(target){if(n>0&&from)ev('h',target.peer,r2(n),r2(from.x),r2(from.z),hot?1:0);return}
-  if(n<=0||hurtT>0||mode!=='play'||S.free)return;n*=LV([.6,1,1.4]);if(fullSet(6)&&(hot||(!from&&why&&why.startsWith('سقطت من مكان'))))return;if(hot&&fullSet(2))n*=.5;if(from&&guarding()){guardHit();hurtT=.35;n*=.15;if(n<.4)return}if(from){n*=1-guard();if(ride)n*=.5;const b=worn('p');if(b&&backT<=0){backT=2.5;wave(P.x,P.y,P.z,4.5,1.5*b,0xffe27a,true)}}S.hp-=n;hurtT=.7;ui=1;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,120);tone(220,.25,.2,'triangle',110);
+  if(n<=0||hurtT>0||mode!=='play'||S.free)return;n*=LV([.6,1,1.4]);if(fullSet(6)&&(hot||(!from&&why&&why.startsWith('سقطت من مكان'))))return;if(hot&&fullSet(2))n*=.5;if(from&&guarding()){guardHit();hurtT=.35;n*=.15;if(n<.4)return}if(from){n*=1-guard();if(ride)n*=.5;const b=worn('p');if(b&&backT<=0){backT=2.5;wave(P.x,P.y,P.z,4.5,1.5*b,0xffe27a,true)}}if(S.xh){const u=Math.min(n,S.xh.n);S.xh.n-=u;n-=u}S.hp-=n;hurtT=.7;ui=1;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,120);tone(220,.25,.2,'triangle',110);
   if(why)log(why);
   if(from){const dx=P.x-from.x,dz=P.z-from.z,l=Math.hypot(dx,dz)||1;vel.x+=dx/l*8;vel.z+=dz/l*8;vel.y=4;ground=false}
   if(S.hp<=0){if(has('charm')&&!sealed())return moonSave();faint()}
@@ -348,15 +351,16 @@ function fits(x,y,z){ // would a new piece overlap the player?
   const dx=P.x-cx(x,z),dz=P.z-cz(z);let m=-9;for(const n of NCOS)m=Math.max(m,dx*n[0]+dz*n[1]);return m-AP>RAD-.02||y*H>=P.y+TALL-.01||(y+1)*H<=P.y+.02}
 function use(){
   if(cool>0)return;const h0=held();if(h0&&h0.gun){cool=.25;if(h0.gun.zoom)zoomed=!zoomed;return}cool=.2;swing=1;
-  if(!ride&&h0&&h0.eat&&rayPet())return feed(S.bar[S.sel]);
+  if(!ride&&h0&&h0.eat&&!h0.xh&&rayPet())return feed(S.bar[S.sel]);
   if(ray.mob&&ray.mob.kind==='puff')return pet(ray.mob);if(ray.mob&&KIND[ray.mob.kind].tame)return tend(ray.mob);
   if(base(S.bar[S.sel])==='bow')return shootBow();
   if(ride)return;
-  if(rayPet()){const k=S.bar[S.sel];return k&&I[k].eat?feed(k):mount()}
+  if(rayPet()){const k=S.bar[S.sel];return k&&I[k].eat&&!I[k].xh?feed(k):mount()}
   if(rayShad())return touchShad();if(rayPal())return palTouch();
   if(rayEgg())return eggInfo();
   const h=ray.hit;if(h&&!keys.ShiftLeft){if(h[3]===19)return harvest(h[0],h[1],h[2]);if(h[3]===22&&COOK[S.bar[S.sel]])return cook(S.bar[S.sel],h);if(h[3]===21||h[3]===22)return openBag();if(isDoor(h[3]))return swingDoor(h);if(h[3]===CHEST)return openChest(at(h[0],h[1],h[2]));if(h[3]===FLOWER)return openFlower();if(h[3]===23)return sleep(h)}
   const k=S.bar[S.sel],it=I[k];if(shieldable(k)){shOk=true;swing=0;if(it&&it.act)tapAct=it.act;return}if(!it)return;if(it.act)return it.act();
+  if(it.xh){const[n,t]=it.xh,o=S.xh||{n:0,m:0,t:0};S.xh={m:Math.max(n,o.m),n:Math.max(n,o.n),t:Math.max(t,o.t)};S.en=Math.min(10,S.en+it.eat);S.hp=10;take(k,1);cool=.5;ui=1;S.done.xh=1;[523,659,784,1046].forEach((f,i)=>tone(f,.5,.12,'sine',f*1.01,i*.08));burst(P.x,P.y+1,P.z,['#ffd34d','#fff0a0','#ff6f8f'],30,4);log('صار عندك '+n+' قلوب ذهبية زيادة لمدة '+(t===600?'10':'3')+' دقائق!');save();return}
   if(it.eat){if(S.en>=9.8&&!(it.heal&&S.hp<10)){log('أنت شبعان الآن');return}S.en=Math.min(10,S.en+it.eat);if(it.heal)S.hp=Math.min(10,S.hp+it.heal);take(k,1);cool=.35;puff(900,.08,.2);tone(330,.15,.12,'sine',500,.1);return}
   if(it.block&&h&&ray.prev&&!ray.mob){const [x,y,z]=ray.prev;if(y>=HT-1||y<1||x<1||z<1||x>W-2||z>D-2){log('لا يمكن البناء هنا');return}if(get(x,y,z)||!fits(x,y,z))return;if(it.block===DOOR)return putDoor(x,y,z,k);if(it.block>=39)(S.bd=S.bd||{})[at(x,y,z)]=r2(Math.round(yaw/(Math.PI/3))*(Math.PI/3));if(it.block===23)(S.bd=S.bd||{})[at(x,y,z)]=Math.round(yaw/(Math.PI/3))*(Math.PI/3)+Math.PI;setCell(x,y,z,it.block);if(it.block===20&&!S.w)S.grow.push([at(x,y,z),110]);S.done['put'+it.block]=1;take(k,1);tone(pitch0(it.block)*.3+120,.09,.2,'triangle',pitch0(it.block)*.2+80);puff(pitch0(it.block)*.6,.06,.14)}
 }
@@ -1038,7 +1042,7 @@ function stepEgg(dt){
 }
 // ---------- Your own dragon ----------
 let pet0=null,ride=false,fireCd=0;
-const petSize=()=>.32+S.pet.g*1.15,GROWN=.6,petFood=()=>{const k=S.bar[S.sel];return !!(k&&I[k].eat&&S.pet&&S.pet.g<GROWN)};
+const petSize=()=>.32+S.pet.g*1.15,GROWN=.6,petFood=()=>{const k=S.bar[S.sel];return !!(k&&I[k].eat&&!I[k].xh&&S.pet&&S.pet.g<GROWN)};
 function makePet(){if(pet0)scene.remove(pet0.g);pet0=null;if(!S.pet)return;const g=new THREE.Group(),b=new THREE.Group();g.add(b);const m=pet0={g,cd:2,size:1};dragonBody(b,m,M.jel,M.cream,M.gold);g.position.set(P.x+1,P.y+1.5,P.z+1);scene.add(g)}
 function dismount(){if(mode==='travel')saddleOff(true);if(ride){ride=false;log('نزلت عن التنين');vel.y=0;peak=P.y}}
 function mount(){if(hoss)return whistle();if(!S.pet){if(S.nag)whistle();return}if(ride)return dismount();if(S.pet.g<GROWN){log('تنينك ما زال صغيرًا. أطعمه حتى يكبر.');return}ride=true;S.done.ride=1;ui=1;vel.set(0,0,0);log('اركب! Space للصعود، Shift للنزول، والزر الأيسر لإطلاق النار.');log('اضغط R للنزول.');[392,523,784].forEach((f,i)=>tone(f,.4,.14,'triangle',f,i*.1))}
@@ -1107,6 +1111,7 @@ function heldMesh(k){if(I[k]?.pw){const g=heldMesh(I[k].base),c=C(POWER[I[k].pw]
   else if(it.mod)modMesh(k,g);
   else if(k==='arrow')g.add(arrowMesh());
   else if(k==='glider'){add(g,cone,lam(0xff86a4),0,.25,0,.3,.2,.3);add(g,new THREE.CylinderGeometry(1,1,1,6),WOOD,0,0,0,.02,.5,.02)}
+  else if(k.endsWith('apple')){const c={gapple:0xffc22e,oapple:0xff7ae0}[k],m=met(c,.25,{metalness:.4,emissive:new THREE.Color(c).multiplyScalar(.25)});add(g,sph,m,-.045,0,0,.12,.14,.13);add(g,sph,m,.045,0,0,.12,.14,.13);add(g,rod,WOOD,0,.17,0,.014,.1,.014);add(g,sph,M.leaf,.06,.19,0,.07,.025,.04).rotation.z=.4;if(k==='oapple'){const r=add(g,new THREE.TorusGeometry(1,.1,6,20),M.gold,0,0,0,.2);r.rotation.x=1.25}}
   else{const col={gold:0xffc22e,diamond:0x9fd0ff,star:0x7dffcb,amber:0xffab2e,crystal:0x6ff0ea,dust:0x8a5bd0,berry:0xc81e5a,meat:0xd9707a,chop:0xe08a86,steak:0x8a4a2c,grill:0xa05c34,roast:0x8c1a3c,honey:0xffc02e,milk:0xffffff,wool:0xf3eaff,cheese:0xffd23f,pie:0xe2a566,tea:0x7bdcae,cloak:0x261638,armor:0x8fd8ff,charm:0xdfe6ff,egg:0xff5a5f,fireheart:0xff7a2f,iceheart:0x58c7ff,core:0x7dfff0,boulder:0x9a6a5a,rope:0xff7f6b}[k];add(g,['crystal','amber','gold','diamond','star'].includes(k)||k.endsWith('heart')?new THREE.OctahedronGeometry(1):k==='pie'||k==='tea'||k==='honey'||k==='milk'?hexs:sph,lam(col),0,0,0,.14,k==='pie'?.1:.15,.14)}
   g.traverse(o=>{o.castShadow=false});return g}
 const canopy=new THREE.Mesh(new THREE.ConeGeometry(1.5,.6,6,1,true),lam(0xff86a4,{side:THREE.DoubleSide}));canopy.position.set(0,1.25,-.5);canopy.visible=false;cam.add(canopy);
@@ -1147,6 +1152,7 @@ function icon(k){
         if(it.wear==='head'){poly(a,[14,66,14,36,28,16,56,16,70,36,70,66,56,66,56,48,28,48,28,66]);poly(b,[36,2,48,2,52,40,42,46,32,40])}
         if(it.wear==='chest'){poly(a,[8,16,28,10,36,20,48,20,56,10,76,16,72,36,64,36,64,74,20,74,20,36,12,36]);poly(b,[42,28,56,36,56,54,42,62,28,54,28,36])}
         if(it.wear==='feet'){for(const x of[6,46]){poly(a,[x+4,14,x+24,14,x+24,48,x+32,58,x+32,70,x+4,70]);poly(b,[x+4,14,x+24,14,x+24,24,x+4,24])}}}
+      else if(k.endsWith('apple')){const[a,b,d]={gapple:['#f0a81c','#fff0a0','#b87208'],oapple:['#e23fb4','#ffd3f3','#8d1f8f']}[k];if(k==='oapple'){g.fillStyle='#ffe27a';g.beginPath();for(let i=0;i<20;i++){const q=i*Math.PI/10,r=i%2?30:41;g.lineTo(42+Math.cos(q)*r,44+Math.sin(q)*r)}g.fill()}circ(d,31,50,21);circ(d,53,50,21);circ(a,31,47,20);circ(a,53,47,20);circ(a,42,54,20);g.fillStyle=b;g.beginPath();g.ellipse(25,40,6,9,.5,0,7);g.fill();poly('#8e4f50',[39,32,40,12,46,10,45,32]);poly('#38b89a',[46,20,60,8,72,12,62,24]);if(k==='oapple'){g.fillStyle='#fff';g.beginPath();for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,r=i%2?5:12;g.lineTo(44+Math.cos(q)*r,52+Math.sin(q)*r)}g.fill()}}
       else if(k==='charm'){circ('#5b6fd6',42,42,34);circ('#dfe6ff',42,42,27);circ('#5b6fd6',53,36,21);circ('#ffffff',28,30,4);circ('#ffffff',56,40,5)}
       else if(k==='fireheart'||k==='iceheart'){const q=k==='fireheart'?['#d63a12','#ffb03c']:['#1f6fd0','#c4ecff'];poly(q[0],[42,78,8,38,14,14,32,10,42,22,52,10,70,14,76,38]);poly(q[1],[42,60,24,38,30,24,42,36,54,24,60,38])}
       else if(k==='bow'){g.strokeStyle='#a5605b';g.lineWidth=8;g.beginPath();g.arc(28,42,34,-1.25,1.25);g.stroke();g.strokeStyle='#fff4e6';g.lineWidth=3;g.beginPath();g.moveTo(39,10);g.lineTo(39,74);g.stroke()}
@@ -1165,7 +1171,7 @@ function icon(k){
       else{g.strokeStyle='#a5605b';g.lineWidth=5;g.beginPath();g.moveTo(42,30);g.lineTo(42,78);g.stroke();poly('#ff86a4',[42,6,80,42,4,42]);poly('#ffc93c',[42,6,56,42,28,42])}}}
   const c=document.createElement('canvas');c.width=c.height=84;c.getContext('2d').drawImage(icons[k],0,0);return c}
 // ---------- Interface ----------
-let tab='الكل',ui=1,shown='',lastK='',infoK='';
+let xhK='',tab='الكل',ui=1,shown='',lastK='',infoK='';
 function info(k){infoK=k;const el=$('info');el.replaceChildren();if(!k||!I[k]){const i=document.createElement('i');i.textContent=say4('مرّر الفأرة على أي غرض لتعرف ما هو وكيف تستخدمه.');el.append(i);return}const b=document.createElement('b'),p=document.createElement('span');b.textContent=I[k].n;p.textContent=about(k);el.append(icon(k),b,p);if(chestI===null&&!bloom&&(S.free||S.bag[k]>0)){if(touch){const t=document.createElement('button');t.className='toss';t.textContent='ارمِه';t.onclick=()=>toss(k);el.append(t)}else p.textContent+=' (Q: ترميه)'}}
 const LEAF=f=>`<svg viewBox="0 0 24 24"><path d="M12 2C19 7 20 15 12 22 4 15 5 7 12 2z" fill="#3a1f3d99"/><path d="M12 2C19 7 20 15 12 22 4 15 5 7 12 2z" fill="#ff6f8f" ${f<1?'style="clip-path:inset(0 50% 0 0)"':''} opacity="${f>0?1:0}"/></svg>`,
  DROP=f=>`<svg viewBox="0 0 24 24"><path d="M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="#3a1f3d99"/><path d="M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z" fill="#ffc93c" ${f<1?'style="clip-path:inset(0 50% 0 0)"':''} opacity="${f>0?1:0}"/></svg>`;
@@ -1173,6 +1179,7 @@ function slots(el,click){el.replaceChildren(...S.bar.map((k,i)=>{const b=documen
 function draw(){
   $('hp').hidden=$('en').hidden=!!S.free;
   touchDraw();
+  {const x=S.free?null:S.xh,q=x?Math.ceil(x.n*2)+'|'+x.m+'|'+Math.ceil(x.t):'';if(q!==xhK){xhK=q;$('xh').hidden=!x;if(x)$('xh').innerHTML=Array.from({length:Math.ceil(x.m)},(_,i)=>LEAF(clamp(Math.ceil(x.n*2)/2-i)).replaceAll('#ff6f8f','#ffc93c')).join('')+'<b>'+(x.t/60|0)+':'+String(x.t%60|0).padStart(2,'0')+'</b>'}}
   const key=Math.ceil(S.hp*2)+'|'+Math.ceil(S.en*2);
   if(key!==shown){shown=key;$('hp').innerHTML=Array.from({length:10},(_,i)=>LEAF(clamp(Math.ceil(S.hp*2)/2-i))).join('');$('en').innerHTML=Array.from({length:10},(_,i)=>DROP(clamp(Math.ceil(S.en*2)/2-i))).join('')}
   if(!ui)return;ui=0;
@@ -1518,8 +1525,8 @@ async function think(t,hint,p){const r=rules()+(hint?' The game itself says abou
   else{const c=new AbortController(),w=setTimeout(()=>c.abort(),20000);try{const a=await fetch(AIURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({m:chatL.slice(-8).map(q=>({r:q.role==='user'?'u':'a',t:q.content.slice(0,300)})),t,k:scary()?mood():-1,g:[S.w,S.day,night>.5?1:0,Math.ceil(S.hp)],h:hint.slice(0,400)}),signal:c.signal});if(!a.ok)throw{code:a.status===429?'rate_limited':'down'};const j=await a.json();out=typeof j.t==='string'?j.t.slice(0,900):''}finally{clearTimeout(w)}}
   if(/\[UP\]/.test(out))anger(30);else if(/\[DOWN\]/.test(out))anger(-45);return untag(out)}
 const nrm=t=>String(t).toLowerCase().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-0x660).replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[؟?!.,،:«»"']/g,' ').replace(/\s+/g,' ').trim(),bare=t=>nrm(t).split(' ').map(w=>w.length>4?w.replace(/^(وال|بال|لل|ال)/,''):w).join(' ');
-const EN={sword:'sword2',bow:'bow',arrow:'arrow',spear:'spear2',axe:'axe2',pickaxe:'pick2',pick:'pick2',bed:'b23',door:'b33',chest:'b39',furnace:'b22',oven:'b22',stove:'b22',table:'b21',gun:'pistol',pistol:'pistol',ammo:'ammo',bullet:'ammo',bomb:'bomb',gold:'gold',diamond:'diamond',amber:'amber',crystal:'crystal',wool:'wool',milk:'milk',meat:'meat',steak:'steak',cheese:'cheese',lamp:'b12',lantern:'b12',egg:'egg',cloak:'cloak',cape:'cloak',glider:'glider',drill:'drill',hook:'hook',sniper:'sniper',rocket:'launcher',totem:'charm'},
- AL={'سيف':'sword2','قوس':'bow','سهم':'arrow','سهام':'arrow','رمح':'spear2','فاس':'axe2','معول':'pick2','سرير':'b23','باب':'b33','صندوق':'b39','موقد':'b22','فرن':'b22','طاوله':'b21','مسدس':'pistol','رصاص':'ammo','طلقات':'ammo','قنبله':'bomb','لحم':'meat','الماس':'diamond','ذهب':'gold','بيضه':'egg','عباءه':'cloak','خوذه':'head2','درع':'chest2','صدريه':'chest2','حذاء':'feet2','الواح':'b6','خشب':'b5','فانوس':'b12','مصباح':'b12','رشاش':'smg','صاروخ':'launcher','مظله':'glider'};
+const EN={sword:'sword2',bow:'bow',arrow:'arrow',spear:'spear2',axe:'axe2',pickaxe:'pick2',pick:'pick2',bed:'b23',door:'b33',chest:'b39',furnace:'b22',oven:'b22',stove:'b22',table:'b21',gun:'pistol',pistol:'pistol',ammo:'ammo',bullet:'ammo',bomb:'bomb',gold:'gold',diamond:'diamond',amber:'amber',crystal:'crystal',wool:'wool',milk:'milk',meat:'meat',steak:'steak',cheese:'cheese',lamp:'b12',lantern:'b12',egg:'egg',cloak:'cloak',cape:'cloak',glider:'glider',drill:'drill',hook:'hook',sniper:'sniper',rocket:'launcher',totem:'charm',apple:'gapple',owailes:'oapple',owais:'oapple'},
+ AL={'سيف':'sword2','قوس':'bow','سهم':'arrow','سهام':'arrow','رمح':'spear2','فاس':'axe2','معول':'pick2','سرير':'b23','باب':'b33','صندوق':'b39','موقد':'b22','فرن':'b22','طاوله':'b21','مسدس':'pistol','رصاص':'ammo','طلقات':'ammo','قنبله':'bomb','لحم':'meat','الماس':'diamond','ذهب':'gold','بيضه':'egg','عباءه':'cloak','خوذه':'head2','درع':'chest2','صدريه':'chest2','حذاء':'feet2','الواح':'b6','خشب':'b5','فانوس':'b12','مصباح':'b12','رشاش':'smg','صاروخ':'launcher','مظله':'glider','تفاحه':'gapple','ذهبيه':'gapple','اويس':'oapple','اويلس':'oapple'};
 const TALK=[[/^(hi|hello|hey|مرحبا|اهلا|هلا|سلام|السلام عليكم)/,()=>'أهلًا بك! ماذا تريد أن نفعل اليوم؟'],[/من انت|اسمك|who are you|your name/,()=>scary()?'أنا فانوس صغير. صديقك… ما دمت لطيفًا معي.':'أنا أفضل مساعد! فانوس صغير يطير معك ويجيب عن أسئلتك.'],[/شكرا|thank/,()=>'على الرحب والسعة! أنا هنا دائمًا.'],[/نكته|joke|اضحك/,()=>['لماذا لا يلعب التنين بالثلج؟ لأنه كلما أمسكه ذاب!','سأل الخروف البقرة: لماذا أنت سعيدة؟ قالت: لأن يومي أبيض مثل الحليب!','لماذا أخذ الزومبي وسادة؟ لأنه يلبس البيجاما طوال الليل!'][Math.random()*3|0]],
  [/ماذا افعل|وش اسوي|ايش اسوي|شو اعمل|what (should|do) i do|what now|next|المهمه|مهمتي/,()=>'مهمتك الآن: '+say4(TASKS[S.task][0])],[/dragon|تنين/,()=>S.pet?S.pet.g>=GROWN?'تنينك كبير! اضغط R لتركبه، والزر الأيسر يطلق النار.':'امسك أي طعام، فيأتي تنينك أمامك. اضغط عليه بالزر الأيمن. بعد أربع أو خمس مرات يكبر وتركبه.':'اهزم التنين سرمد في عرش الرياح (البوابة البنفسجية)، فيترك لك بيضة. ضعها قرب موقد وانتظر حتى تفقس.'],
  [/zombie|زومبي|ليل|night/,()=>'في الليل تأتي الوحوش. احمل سيفًا وقوسًا، وضع فوانيس حول بيتك، وأغلق الباب. أو نم في السرير حتى الصباح.'],[/جائع|جوع|طعام|اكل|food|hungry|eat/,()=>'اجمع التوت، أو اضرب بقرة أو خروفًا لتأخذ لحمًا. امسك اللحم واضغط بالزر الأيمن على الموقد لتطبخه.'],[/horse|حصان/,()=>'اضغط على الحصان بالزر الأيمن لتركبه. اضغط H لتنزل أو لتناديه من بعيد.'],[/cow|بقره/,()=>'الزر الأيمن على البقرة يعطيك حليبًا، وضربها يعطيك لحمًا.'],[/sheep|خروف/,()=>'الزر الأيمن على الخروف يعطيك صوفًا، وضربه يعطيك لحمًا.'],
@@ -1626,13 +1633,13 @@ async function closeParty(why){
 const VISIT='sudasia-visits';
 function saveGuest(){
   if(!net.own)return;const b={...S.bag};if(S.egg)b.egg=(b.egg||0)+1;const old=net.kept||{},l=readJ(VISIT),all=l&&typeof l==='object'&&!Array.isArray(l)?l:{};
-  net.kept=JSON.parse(JSON.stringify({...old,...(S.free?{}:{bag:b,bar:S.bar,wear:S.wear,hp:S.hp,en:S.en}),sel:S.sel,pet:S.pet,pal:S.pal,done:S.done,task:S.task,kills:S.kills,tp:S.tp,at:Date.now()}));
+  net.kept=JSON.parse(JSON.stringify({...old,...(S.free?{}:{bag:b,bar:S.bar,wear:S.wear,hp:S.hp,en:S.en,xh:S.xh}),sel:S.sel,pet:S.pet,pal:S.pal,done:S.done,task:S.task,kills:S.kills,tp:S.tp,at:Date.now()}));
   all[S.seed]=net.kept;for(const k of Object.keys(all).sort((x,y)=>(all[y].at||0)-(all[x].at||0)).slice(24))delete all[k];store(VISIT,all);
 }
 async function enterParty(d,seq){shut();
   mode='load';$('load').hidden=$('loadt').hidden=false;$('loadt').textContent='ندخل عالم الفريق…';$('btns').hidden=true;$('teamp').hidden=$('worldp').hidden=$('movep').hidden=true;$('menu').hidden=false;$('hud').hidden=$('bagp').hidden=true;if(document.pointerLockElement)document.exitPointerLock();
   mobs.forEach(m=>scene.remove(m.g));mobs=[];shots.forEach(q=>scene.remove(q.g));shots=[];lights.clear();dirty.clear();const seed=num(d.seed,0,1e9)|0,l=readJ(VISIT),k0=l&&Object.hasOwn(l,seed)&&l[seed];net.kept=k0&&typeof k0==='object'?k0:null;const c={...fresh(seed),...JSON.parse(JSON.stringify(net.kept||{}))},ok=v=>v&&typeof v==='object'?v:{};
-  S={...fresh(num(d.seed,0,1e9)|0),mods:okMods(d.md),free:d.fr?1:0,diff:num(d.df,0,2,1)|0,bag:c.bag,bar:c.bar,sel:c.sel,wear:c.wear,hp:c.hp,en:c.en,pet:c.pet,pal:c.pal,done:c.done,task:c.task,tp:c.tp,kills:c.kills,w:num(d.w,0,WN.length-1)|0,time:num(d.time,0,1),day:num(d.day,1,1e5,1)|0,open:{...ok(d.open)},beat:{...ok(d.beat)},got:Array.isArray(d.got)?d.got.filter(n=>Number.isInteger(n)):[],bd:{...ok(d.bd)},ch:Object.fromEntries(Object.entries(ok(d.ch)).slice(0,2000).filter(([k])=>/^\d+:\d+$/.test(k)).map(([k,v])=>[k,cleanChest(v)]))};
+  S={...fresh(num(d.seed,0,1e9)|0),mods:okMods(d.md),free:d.fr?1:0,diff:num(d.df,0,2,1)|0,bag:c.bag,bar:c.bar,sel:c.sel,wear:c.wear,hp:c.hp,en:c.en,xh:c.xh,pet:c.pet,pal:c.pal,done:c.done,task:c.task,tp:c.tp,kills:c.kills,w:num(d.w,0,WN.length-1)|0,time:num(d.time,0,1),day:num(d.day,1,1e5,1)|0,open:{...ok(d.open)},beat:{...ok(d.beat)},got:Array.isArray(d.got)?d.got.filter(n=>Number.isInteger(n)):[],bd:{...ok(d.bd)},ch:Object.fromEntries(Object.entries(ok(d.ch)).slice(0,2000).filter(([k])=>/^\d+:\d+$/.test(k)).map(([k,v])=>[k,cleanChest(v)]))};
   S.dr=Array.isArray(d.dr)?d.dr:[];wed=WN.map((_,i)=>unpack(Array.isArray(d.ed)?d.ed[i]:''));const p=Array.isArray(d.p)?d.p:[];S.p=p.length===3?[num(p[0],3,cx(W-3,0)),num(p[1],0,75),num(p[2],3,cz(D-3))]:null;boss=null;ride=false;net.seen[net.hid]=seq;
   await enter(0,$('load').firstChild);if(!net.room)return;
   net.ready=true;net.busy=false;if(S.free&&!net.kept){S.bar=['b6','b10','b13','b14','b5','b11','b12','pick6','b8'];handKey='?'}joinKit();ui=1;shown='';mode='menu';$('load').hidden=$('loadt').hidden=true;$('btns').hidden=false;$('go').textContent='ادخل والعب مع الفريق';note('أنت مع الفريق!');drawTeam();
