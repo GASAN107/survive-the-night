@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" type="image/png" href="icons/192.png">
-<link rel="stylesheet" href="style.css?v=978ff225">
+<link rel="stylesheet" href="style.css?v=b6a608a6">
 </head>
 <body class="web">
 <div id="intro" aria-label="Owailes. Survive the Night"><div id="st" dir="ltr"><svg viewBox="0 0 120 120"><path d="M60 8 105 34v52L60 112 15 86V34z" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linejoin="round"/><circle cx="43" cy="56" r="13" fill="#fff4e6"/><circle cx="77" cy="56" r="13" fill="#fff4e6"/><circle cx="43" cy="56" r="5.500" fill="#231130"/><circle cx="77" cy="56" r="5.500" fill="#231130"/><path d="M60 64l7 9-7 8-7-8z" fill="#ff6f61"/></svg><b>Owailes</b></div><div id="nm" dir="ltr"><b>Survive</b><i>the</i><b>Night</b></div><p>نجهّز الجزر…</p></div>
@@ -160,6 +160,15 @@
     <p>إضافات من صنعنا للعبتك. نزّل المود، ثم اضغط «العب به الآن».</p><p id="mdmsg" role="status"></p><div id="mdl"></div>
   </div>
 </div>
+<div id="carp" class="panel" hidden>
+  <div class="sheet">
+    <header><h2>الكراج</h2><button id="cx">رجوع</button></header>
+    <p id="cmsg" role="status"></p>
+    <div id="cbox"><div><canvas id="cbig"></canvas><div id="chead"><span id="cbad"></span><b id="cname"></b></div><p id="cinfo"></p></div>
+    <div><b>لون السيارة</b><div id="ccol"></div><b>كل الألوان <i id="cnow"></i></b><canvas id="cpal" width="360" height="150"></canvas><button id="cgo">أحضر السيارة</button></div></div>
+    <div id="clist"></div>
+  </div>
+</div>
 <div id="mapp" class="panel" hidden>
   <div class="sheet">
     <header><h2>خريطة العالم</h2><button id="mapx">رجوع</button></header>
@@ -193,9 +202,9 @@
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script>window.PEER_WEB=true</script>
-<script src="net-web.js?v=978ff225"></script>
-<script src="world.js?v=978ff225"></script>
-<script src="gfx.js?v=978ff225"></script>
-<script src="game.js?v=978ff225"></script>
+<script src="net-web.js?v=b6a608a6"></script>
+<script src="world.js?v=b6a608a6"></script>
+<script src="gfx.js?v=b6a608a6"></script>
+<script src="game.js?v=b6a608a6"></script>
 </body>
 </html>
