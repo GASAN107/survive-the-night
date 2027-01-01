@@ -2293,8 +2293,8 @@ async function start(d){
 async function enter(from,bar){
   realLook(modOn('real'));pull=null;makePal();
   mobs.forEach(m=>scene.remove(m.g));mobs=[];letGo();clearFx();boss=null;lights.clear();dirty.clear();edits=wed[S.w];const step=async p=>{if(bar)bar.style.width=p+'%';await wait()};
-  generate(S.seed,S.w,S.kp=okKp(S.kp));for(const i of[...beds.keys()])setBed(i,0);if(S.w===0)S.seedN=seedSpots.length;restT=0;if(S.beat[S.w]&&arena)portals.push({x:arena.x,y:arena.y,z:arena.z,to:0});
-  for(const[i,c]of edits)cells[i]=c;allTops();for(let i=0;i<N;i++)hmap[i]=Math.min(255,tops[i]*5);htex.needsUpdate=ltex.needsUpdate=true;
+  if(bar)await step(8);generate(S.seed,S.w,S.kp=okKp(S.kp));if(bar)await step(14);for(const i of[...beds.keys()])setBed(i,0);if(S.w===0)S.seedN=seedSpots.length;restT=0;if(S.beat[S.w]&&arena)portals.push({x:arena.x,y:arena.y,z:arena.z,to:0});
+  for(const[i,c]of edits)cells[i]=c;allTops();if(bar)await step(20);for(let i=0;i<N;i++)hmap[i]=Math.min(255,tops[i]*5);htex.needsUpdate=ltex.needsUpdate=true;
   for(const[i,c]of edits)if(MODEL(c))setBed(i,c);const every=(c,f)=>{for(let i=cells.indexOf(c,N);i>=0;i=cells.indexOf(c,i+1))f(i)};if(REAL.on)for(let c=1;c<B.length;c++)if(REAL.isThing(c))every(c,i=>setBed(i,c));
   for(const c of[12,22,40])every(c,i=>{const y=i/N|0,r=i%N,x=r%W,z=r/W|0;lights.set(i,[cx(x,z),y*H+H/2,cz(z)])});
   const g0=from&&portals.find(p=>p.to===from);if(S.back){const[a,b]=S.back;delete S.back;if(!S.w&&!S.p&&a>2&&b>2&&a<W-3&&b<D-3)S.p=[cx(a,b),Math.max(landTop(a,b)*H,SEAY)+.1,cz(b)]}fly=false;S.p=S.p||(g0?[g0.x,g0.y,g0.z+2]:[...spawn]);P.set(...S.p);P.y+=.02;peak=P.y;vel.set(0,0,0);if(S.w&&!bar)S.yaw=0;yaw=S.yaw;pitch=bar?S.pitch:-.05;

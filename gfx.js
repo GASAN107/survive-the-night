@@ -4,6 +4,8 @@
 {const c=THREE.ShaderChunk;
  c.tonemapping_pars_fragment=c.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping( vec3 color ) {
   if(toneMappingExposure<0.)return color;vec3 x=max(color,0.);x*=x*toneMappingExposure;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);x=sqrt(clamp(x*1.12,0.,1.));float l=dot(x,vec3(.3,.59,.11));return clamp(mix(vec3(l),x,1.12),0.,1.);}`);
+ // a lamp that is off or far away costs nothing
+ c.lights_fragment_begin=c.lights_fragment_begin.replace('RE_Direct( directLight','if(directLight.visible)RE_Direct( directLight');
  c.tonemapping_fragment=c.fog_fragment+'\n'+c.tonemapping_fragment;c.fog_fragment='';}
 const EXPO=.74;
 // ---------- Rounded shapes. Every creature shares these, so one call makes them all finer or lighter.

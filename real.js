@@ -39,27 +39,29 @@ function adapt(m,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   if(o.more)o.more(s)};m.customProgramCacheKey=()=>'R'+[o.leaf,o.tint,o.sway,!!o.fade,o.up|0,!!o.crown,o.key].join();return m}
 // ---------- Ground material ----------
 const MN=MT.length;
+let n9=null;const noise9=()=>{if(n9)return n9;const d=new Uint8Array(65536*4);let a=1234567;for(let i=0;i<65536;i++){a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);d[i*4]=(a^a>>>14)&255;a=a+0x6D2B79F5|0}for(let y=0;y<256;y++)for(let x=0;x<256;x++)d[(x+y*256)*4+1]=d[((x+37&255)+(y+17&255)*256)*4];
+ n9=new THREE.DataTexture(d,256,256,THREE.RGBAFormat);n9.wrapS=n9.wrapT=THREE.RepeatWrapping;n9.minFilter=n9.magFilter=THREE.LinearFilter;n9.needsUpdate=true;return n9};
 function groundMat(glassy){const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});
  const uM=MT.map(a=>new THREE.Vector4(a[0],1/a[1],a[3],a[4])),uT=MT.map(a=>new THREE.Vector4(...a[2],0)),uV=MT.map(a=>new THREE.Vector4(...(a[5]||[0,0,0]),a[5]?1+(a[6]||0):0));
- return adapt(m,{key:'ground'+(q()>0),more:s=>{Object.assign(s.uniforms,{uM:{value:uM},uT:{value:uT},uV:{value:uV}});
+ return adapt(m,{key:'ground'+(q()>0),more:s=>{Object.assign(s.uniforms,{tN:{value:noise9()},uM:{value:uM},uT:{value:uT},uV:{value:uV}});
   s.vertexShader='attribute vec3 mi;attribute vec4 mw;flat varying vec3 gI;varying vec4 gW;varying vec3 gP,gNw;varying float gL;attribute float lt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngI=mi;gW=mw;gP=position;gNw=normal;gL=lt;');
-  s.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray tA,tB;uniform vec4 uM[${MN}],uT[${MN}],uV[${MN}],aimP;uniform float sea,rain,wt;uniform mat3 normalMatrix;flat varying vec3 gI;varying vec4 gW;varying vec3 gP,gNw;varying float gL;
+  s.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray tA,tB;uniform sampler2D tN;uniform vec4 uM[${MN}],uT[${MN}],uV[${MN}],aimP;uniform float sea,rain,wt;uniform mat3 normalMatrix;flat varying vec3 gI;varying vec4 gW;varying vec3 gP,gNw;varying float gL;
   float gR,gM,gO;vec3 gN,gG,gDX,gDY;
-  float gh(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
-  float gn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(gh(i),gh(i+vec3(1.,0.,0.)),f.x),mix(gh(i+vec3(0.,1.,0.)),gh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(gh(i+vec3(0.,0.,1.)),gh(i+vec3(1.,0.,1.)),f.x),mix(gh(i+vec3(0.,1.,1.)),gh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+  // soft noise from one small picture: one look instead of eight sums
+  float gn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec2 v=textureLod(tN,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.,0.).rg;return mix(v.x,v.y,f.z);}
   // one picture laid on a plane with sides T (right) and B (up)
   void lay(float id,vec3 p,vec3 T,vec3 B,vec3 n,float w,inout vec4 c,inout vec3 nn,inout float r){int k=int(id+.5);float l=uM[k].x,z=uM[k].y;vec2 u=vec2(dot(p,T),-dot(p,B))*z;vec2 dx=vec2(dot(gDX,T),-dot(gDX,B))*z,dy=vec2(dot(gDY,T),-dot(gDY,B))*z;
-   vec3 a=textureGrad(tA,vec3(u,l),dx,dy).rgb;
-   if(k<5||k==11){vec2 u2=mat2(.8,-.6,.6,.8)*u*.23+.37;mat2 m2=mat2(.8,-.6,.6,.8)*.23;vec3 a2=textureGrad(tA,vec3(u2,l),m2*dx,m2*dy).rgb;a=mix(a,a2,.42);}
+   ${q()>0?'':'float L=.5*log2(max(max(dot(dx,dx),dot(dy,dy)),1e-12))+7.5;'}vec3 a=${q()>0?'textureGrad(tA,vec3(u,l),dx,dy)':'textureLod(tA,vec3(u,l),L)'}.rgb;
+   if(k<5||k==11){vec2 u2=mat2(.8,-.6,.6,.8)*u*.23+.37;mat2 m2=mat2(.8,-.6,.6,.8)*.23;vec3 a2=${q()>0?'textureGrad(tA,vec3(u2,l),m2*dx,m2*dy)':'textureLod(tA,vec3(u2,l),L-2.12)'}.rgb;a=mix(a,a2,.42);}
    a*=a;${q()>0?`vec3 b=textureGrad(tB,vec3(u,l),dx,dy).rgb;vec2 t=(b.xy*2.-1.)*${q()>1?'1.15':'.9'};nn+=w*normalize(n+T*t.x+B*t.y);r+=w*b.z*uM[k].z;`:`nn+=w*n;r+=w*.9*uM[k].z;`}
    c+=w*vec4(a*uT[k].rgb*uT[k].rgb,1.);}
   void one(float id,float w,vec3 n,inout vec4 c,inout vec3 nn,inout float r){int k=int(id+.5);vec3 b=pow(abs(n),vec3(5.));b/=b.x+b.y+b.z;vec3 T=vec3(0.,0.,-sign(n.x));
    if(k>=5&&k<=9||k==14){ // built things: the picture follows the wall
      if(abs(n.y)>.7)b=vec3(0.,1.,0.);else{b=vec3(1.,0.,0.);float a=atan(n.z,n.x),st=.5235988;a=floor(a/st+.5)*st;T=vec3(sin(a),0.,-cos(a));}}
-   if(b.y>.04)lay(id,gP,vec3(1.,0.,0.),vec3(0.,0.,-1.),n,w*b.y,c,nn,r);if(b.x>.04)lay(id,gP,T,vec3(0.,1.,0.),n,w*b.x,c,nn,r);if(b.z>.04)lay(id,gP,vec3(sign(n.z),0.,0.),vec3(0.,1.,0.),n,w*b.z,c,nn,r);}
+   float lo=${q()>0?'.04':'.1'};if(b.y>lo)lay(id,gP,vec3(1.,0.,0.),vec3(0.,0.,-1.),n,w*b.y,c,nn,r);if(b.x>lo)lay(id,gP,T,vec3(0.,1.,0.),n,w*b.x,c,nn,r);if(b.z>lo)lay(id,gP,vec3(sign(n.z),0.,0.),vec3(0.,1.,0.),n,w*b.z,c,nn,r);}
   `+s.fragmentShader.replace('#include <map_fragment>',`{vec3 n=normalize(gNw);vec3 w=gW.xyz/max(.001,gW.x+gW.y+gW.z);float e=gn(gP*2.7)*.5+gn(gP*6.1)*.25;w=w*(.55+e);w=pow(w,vec3(3.));w/=w.x+w.y+w.z;
    vec4 c=vec4(0.);vec3 nn=vec3(0.);float r=0.;gM=0.;gG=vec3(0.);
-   gDX=dFdx(gP);gDY=dFdy(gP);if(gI.y==gI.x&&gI.z==gI.x)w=vec3(1.,0.,0.);if(w.x>.03)one(gI.x,w.x,n,c,nn,r);if(w.y>.03)one(gI.y,w.y,n,c,nn,r);if(w.z>.03)one(gI.z,w.z,n,c,nn,r);
+   gDX=dFdx(gP);gDY=dFdy(gP);if(gI.y==gI.x&&gI.z==gI.x)w=vec3(1.,0.,0.);if(w.x>${q()>0?'.03':'.08'})one(gI.x,w.x,n,c,nn,r);if(w.y>${q()>0?'.03':'.08'})one(gI.y,w.y,n,c,nn,r);if(w.z>${q()>0?'.03':'.08'})one(gI.z,w.z,n,c,nn,r);
    vec3 a=c.rgb/max(c.a,.001);r/=max(c.a,.001);nn=normalize(nn);
    int k=int((w.x>=w.y&&w.x>=w.z?gI.x:w.y>=w.z?gI.y:gI.z)+.5);float kw=w.x*float(int(gI.x+.5)==k)+w.y*float(int(gI.y+.5)==k)+w.z*float(int(gI.z+.5)==k);
    if(uV[k].w>0.){float v=abs(gn(gP*5.3)+gn(gP*13.)*.5-.75),g=smoothstep(.10,.02,v)*smoothstep(.42,.62,gn(gP*3.3+7.))*smoothstep(.4,.85,kw);a=mix(a,uV[k].rgb*uV[k].rgb*(.35+.5*gn(gP*41.)),g);r=mix(r,.22,g);gM=g*(uV[k].w<1.01?.85:.1);gG=uV[k].rgb*g*(uV[k].w-1.)*(.8+.3*sin(wt*1.6+gP.x+gP.z));nn=normalize(nn+(vec3(gn(gP*31.),gn(gP*33.+5.),gn(gP*29.+9.))-.5)*g*1.1);}
@@ -67,7 +69,7 @@ function groundMat(glassy){const m=new THREE.MeshStandardMaterial({color:0xfffff
    if(k<5)a*=.78+.44*gn(vec3(gP.x*.13,gP.y*.1,gP.z*.13));
    if(k==0){float d=gn(vec3(gP.xz*.21,3.));a=mix(a,a*vec3(1.22,1.08,.72),smoothstep(.45,.85,d)*.55);}
    // wet sand and wet rock by the water, and rain on flat ground
-   float wet=smoothstep(sea+.55+.25*gn(gP*1.3),sea-.05,gP.y);wet=max(wet,rain*.75*gL);float pud=rain*gL*smoothstep(.965,.995,n.y)*smoothstep(.56,.7,gn(vec3(gP.xz*1.05,1.)));
+   float wet=gP.y<sea+.81?smoothstep(sea+.55+.25*gn(gP*1.3),sea-.05,gP.y):0.,pud=0.;if(rain>0.){wet=max(wet,rain*.75*gL);pud=rain*gL*smoothstep(.965,.995,n.y)*smoothstep(.56,.7,gn(vec3(gP.xz*1.05,1.)));}
    a*=1.-wet*.45;r=mix(r,r*.45,wet);nn=normalize(mix(nn,n,pud));r=mix(r,.04,pud);a*=1.-pud*.4;
    // a soft ring where you aim, in place of the cell lines
    if(aimP.w>0.){float d=distance(gP,aimP.xyz);a*=1.+.9*smoothstep(.13,.0,abs(d-.52));}
