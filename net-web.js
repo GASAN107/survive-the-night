@@ -5,6 +5,7 @@
 // This file offers the game the same small "room" interface that the Claude version uses.
 (()=>{
 const PRE='stnite1-',MAX=4,rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+let score=()=>api.score?.()||[0,0];
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},opts=()=>window.PEER_OPTIONS||{};
 const bad=code=>Object.assign(new Error(code),{code}),ok=d=>d&&typeof d==='object'&&!Array.isArray(d)&&JSON.stringify(d).length<9000;
 const frame=f=>{let q=false;return()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;f()})}};
@@ -43,41 +44,50 @@ function relay(url,sec,topic,hear,up){ // stays connected until close(); hear(ob
 // a relay line that looks like a direct one
 function pipe(R,to,from){const h={},c={slow:true,open:true,busy:R.busy,on(k,f){(h[k]=h[k]||[]).push(f)},off(){},fire(k,o){for(const f of h[k]||[])f(o)},send(o){R.say(to,{f:from,d:o})},close(){if(!c.open)return;c.open=false;c.fire('close')}};return c}
 let link=null;
-async function hostLink(code){
-  const me='h'+rnd(9),p=new Peer(PRE+'p-'+code,opts());p.on('error',()=>{});const relays=[],lines=new Map();
+async function hostLink(code,take){
+  const me='h'+rnd(9);let p=new Peer(PRE+'p-'+code,opts());p.on('error',()=>{});const relays=[],lines=new Map();
   const L={code,me,ws:new Map(),rooms:[],users:0};L.tell=(i,from,d,skip)=>{for(const[id,w]of L.ws)if(id!==skip)w.put(i+from,{t:'p',r:i,f:from,d})};
   L.rooms=[0,1].map(i=>makeRoom(i,me,d=>L.tell(i,me,d)));
+  // Another device may lead a party with this code (after a lost line). Both compare how many friends they have and how long they
+  // have led; the smaller one gives way and joins the other.
+  let over=false;const card=()=>{const[n,s]=score();return{t:'who',h:me,n,s}},rival=(o,say)=>{if(over||typeof o.h!=='string'||o.h===me)return;const[n,s]=score(),x=(+o.n||0)-n||(+o.s||0)-s||(o.h>me?1:-1);say?.();if(x>0){over=true;L.rooms[0].err?.({code:'moved'})}};
   const meet=c=>{const w=wire(c,{data(o,w){
-      if(o.t==='h'&&w.id===o.id&&c.slow)w.now({t:'you',h:me});
+      if(o.t==='gone')w.end();else if(o.t==='who')rival(o,()=>w.now(card()));
+      else if(o.t==='h'&&w.id===o.id&&c.slow)w.now({t:'you',h:me});
       else if(o.t==='h'&&!w.id&&/^g[a-z0-9]{9}$/.test(o.id)){if(!L.ws.has(o.id)&&L.ws.size>=MAX){w.now({t:'full'});setTimeout(w.end,600);return}const old=L.ws.get(o.id);w.id=o.id;L.ws.set(o.id,w);old?.end();w.now({t:'you',h:me});L.rooms.forEach((r,i)=>{for(const[q,d]of r.all)if(q!==o.id)w.put(i+q,{t:'p',r:i,f:q,d})})}
       else if(o.t==='p'&&w.id&&(o.r===0||o.r===1)&&ok(o.d)){L.rooms[o.r].set(w.id,o.d);L.tell(o.r,w.id,o.d,w.id)}},
     end(w){if(w.id&&L.ws.get(w.id)===w){L.ws.delete(w.id);L.rooms.forEach(r=>r.del(w.id));for(const x of L.ws.values())x.now({t:'l',f:w.id})}}});setTimeout(()=>{if(!w.id)w.end()},20000);return w};
   p.on('connection',meet);
-  L.close=()=>{for(const w of L.ws.values())w.now({t:'bye'});setTimeout(()=>{for(const w of[...L.ws.values()])w.end();p.destroy();relays.forEach(q=>q.close())},400)};
+  const bye=()=>{for(const w of L.ws.values())w.now({t:'bye',m:over?1:0})};addEventListener('pagehide',bye);
+  // the code is held by someone: the server has not noticed yet that the old leader left, or another leader is there. Ask, then try again.
+  let claiming=false;const claim=()=>{if(claiming||over)return;claiming=true;const go=()=>{if(over)return;const q=new Peer(opts());q.on('error',()=>{});let fin=false;const next=()=>{if(fin)return;fin=true;q.destroy();if(over)return;try{p.destroy()}catch(e){}p=new Peer(PRE+'p-'+code,opts());let up=false;p.on('connection',meet);p.on('open',()=>{if(over)return p.destroy();if(!up){up=true;claiming=false;keepUp(p)}});p.on('error',e=>{if(e.type==='unavailable-id'){if(up){up=false;claiming=false;claim()}else setTimeout(go,2500)}else if(!up&&!p.open)setTimeout(go,4000)})};
+      q.on('open',()=>{const c=q.connect(PRE+'p-'+code,{reliable:true,serialization:'json'});c.on('open',()=>c.send(card()));c.on('data',o=>{if(o&&o.t==='who')rival(o)})});setTimeout(next,2500)};go()};
+  const beat=setInterval(()=>relays.forEach(R=>R.say('/h',{f:me,d:card()})),12000);
+  L.close=()=>{bye();over=true;clearInterval(beat);removeEventListener('pagehide',bye);setTimeout(()=>{for(const w of[...L.ws.values()])w.end();p.destroy();relays.forEach(q=>q.close())},400)};
   // either way in is enough; the relays keep listening beside the direct one
-  const direct=opened(p).then(()=>{keepUp(p)}),side=secret(code).then(sec=>new Promise((y,n)=>{setTimeout(()=>n(bad('service')),15000);for(const u of RELAYS())relays.push(relay(u,sec,'/h',(o,R)=>{if(typeof o.f!=='string'||!/^g[a-z0-9]{9}$/.test(o.f)||!o.d||typeof o.d!=='object')return;const id=o.f,to='/g/'+id;
-      if(o.d.t==='q'){R.say(to,{f:me,d:{t:'a'}});return}let c=lines.get(R.url+id);if(!c||!c.open){if(o.d.t!=='h')return;if(lines.size>40)for(const[k,q]of lines)if(!q.open)lines.delete(k);if(lines.size>40)return;c=pipe(R,to,me);lines.set(R.url+id,c);meet(c)}c.fire('data',o.d)},()=>y()))}));
-  L.side=side;let taken=false;direct.catch(e=>{taken=e.code==='taken'});try{await Promise.any([direct,side.then(()=>Promise.race([direct.catch(()=>{}),new Promise(y=>setTimeout(y,2500))]))]);if(taken)throw 0}catch(e){p.destroy();relays.forEach(q=>q.close());throw bad(taken?'taken':'service')}return L}
-async function guestLink(code){
-  const me='g'+rnd(9),p=new Peer(opts());p.on('error',()=>{});let up=null;const online=()=>up||(up=opened(p,8000).then(()=>keepUp(p)));online().catch(()=>{});
+  const direct=opened(p).then(()=>{keepUp(p);p.on('error',e=>{if(e.type==='unavailable-id')claim()})}),side=secret(code).then(sec=>new Promise((y,n)=>{setTimeout(()=>n(bad('service')),15000);for(const u of RELAYS())relays.push(relay(u,sec,'/h',(o,R)=>{if(o.d&&o.d.t==='who'&&o.f===o.d.h&&o.f!==me){rival(o.d,()=>{if(!o.d.r)R.say('/h',{f:me,d:{...card(),r:1}})});return}if(typeof o.f!=='string'||!/^g[a-z0-9]{9}$/.test(o.f)||!o.d||typeof o.d!=='object')return;const id=o.f,to='/g/'+id;
+      if(o.d.t==='q'){R.say(to,{f:me,d:{t:'a'}});return}let c=lines.get(R.url+id);if(!c||!c.open){if(o.d.t!=='h')return;if(lines.size>40)for(const[k,q]of lines)if(!q.open)lines.delete(k);if(lines.size>40)return;c=pipe(R,to,me);lines.set(R.url+id,c);meet(c)}c.fire('data',o.d)},R=>{R.say('/h',{f:me,d:card()});y()}))}));
+  L.side=side;if(take){side.catch(()=>{});direct.catch(()=>claim());return L}let taken=false;direct.catch(e=>{taken=e.code==='taken'});try{await Promise.any([direct,side.then(()=>Promise.race([direct.catch(()=>{}),new Promise(y=>setTimeout(y,2500))]))]);if(taken)throw 0}catch(e){over=true;clearInterval(beat);removeEventListener('pagehide',bye);p.destroy();relays.forEach(q=>q.close());throw bad(taken?'taken':'service')}return L}
+async function guestLink(code,id){
+  const me=/^g[a-z0-9]{9}$/.test(id)?id:'g'+rnd(9),p=new Peer(opts());p.on('error',()=>{});let up=null;const online=()=>up||(up=opened(p,8000).then(()=>keepUp(p)));online().catch(()=>{});
   const L={code,me,users:0,w:null,done:false};L.rooms=[0,1].map(i=>makeRoom(i,me,d=>L.w?.put('p'+i,{t:'p',r:i,d})));
   const others=()=>L.rooms.forEach(r=>{for(const q of[...r.all.keys()])if(q!==me)r.del(q)});
   L.rooms.forEach(r=>r.api.connected=()=>!!L.w);
   const talk=(c,ms)=>new Promise((y,n)=>{let fin=false;const stop=e=>{if(fin)return;fin=true;clearTimeout(t);p.off('error',er);n(e)},er=e=>stop(bad(e.type==='peer-unavailable'?'no_party':'service')),t=setTimeout(()=>{stop(bad('blocked'));try{c.close()}catch(e){}},ms);p.on('error',er);
     const hi=()=>{if(!fin)c.send({t:'h',id:me})};if(c.slow){hi();const k=setInterval(()=>{if(fin||!c.open)clearInterval(k);else hi()},1500)}else c.on('open',hi);const w=wire(c,{data(o){
         if(o.t==='full')stop(bad('full'));
-        else if(o.t==='you'){if(fin)return;fin=true;clearTimeout(t);p.off('error',er);p.on('error',()=>{});L.w=w;L.rooms.forEach((r,i)=>w.put('p'+i,{t:'p',r:i,d:r.all.get(me)}));y()}
+        else if(o.t==='you'){if(fin)return;if(L.done){stop(bad('blocked'));w.end();return}fin=true;clearTimeout(t);p.off('error',er);p.on('error',()=>{});L.w=w;L.rooms.forEach((r,i)=>w.put('p'+i,{t:'p',r:i,d:r.all.get(me)}));y()}
         else if(o.t==='p'&&(o.r===0||o.r===1)&&typeof o.f==='string'&&o.f!==me&&ok(o.d))L.rooms[o.r].set(o.f,o.d);
-        else if(o.t==='bye'){L.done=true;L.rooms[0].err?.({code:'ended'})}
+        else if(o.t==='bye'){L.done=true;L.rooms[0].err?.({code:o.m?'moved':'ended'})}
         else if(o.t==='l')L.rooms.forEach(r=>o.f!==me&&r.del(o.f))},
-      end(){setTimeout(()=>stop(bad('blocked')),600);if(c.slow)c.over?.();if(L.w!==w)return;L.w=null;others();const again=n=>{if(L.done||n>7)return;setTimeout(()=>{if(!L.done)L.dial().catch(()=>again(n+1))},1000+n*700)};again(0)}})});
+      end(){setTimeout(()=>stop(bad('blocked')),600);if(c.slow)c.over?.();if(L.w!==w)return;L.w=null;others();const t0=Date.now(),lost=()=>{if(L.done||L.w)return;L.done=true;L.rooms[0].err?.({code:'lost'})};setTimeout(lost,12000);const again=n=>{if(L.done)return;setTimeout(()=>{if(!L.done)L.dial(1).catch(e=>{if(e.code==='no_party'&&n>0)lost();else again(n+1)})},800+n*700)};again(0)}})});
   const near=async()=>{await online();if(p.disconnected&&!p.destroyed)p.reconnect();return talk(p.connect(PRE+'p-'+code,{reliable:true,serialization:'json'}),L.slow?5000:9000)};
   // ask on every relay, and stay on the first one where the host answers
   const far=async()=>{const sec=await secret(code),all=[],drop=x=>all.forEach(q=>q!==x&&q.close());let c=null;const R=await new Promise((y,n)=>{let any=false;const t=setTimeout(()=>{clearInterval(k);n(bad(any?'no_party':'blocked'))},11000),ask=q=>q.say('/h',{f:me,d:{t:'q'}}),k=setInterval(()=>all.forEach(ask),1500);
       for(const u of RELAYS())all.push(relay(u,sec,'/g/'+me,(o,q)=>{if(!o.d||typeof o.d!=='object')return;if(o.d.t==='a'){clearTimeout(t);clearInterval(k);y(q)}else if(c&&c.R===q)c.fire('data',o.d)},q=>{any=true;ask(q)}))}).catch(e=>{drop();throw e});
     drop(R);c=pipe(R,'/h',me);c.R=R;c.over=()=>R.close();return talk(c,9000)};
-  L.dial=async()=>{let e1;if(!L.slow)try{return await near()}catch(e){if(e.code==='full'||L.done)throw e;e1=e}try{await far();L.slow=true}catch(e){L.slow=false;throw e.code==='full'?e:e1&&e1.code==='no_party'&&e.code!=='no_party'?e1:e}};
-  L.close=()=>{L.done=true;L.w?.end();setTimeout(()=>p.destroy(),200)};try{await L.dial()}catch(e){L.close();throw e}return L}
+  L.dial=async quick=>{let e1;if(!L.slow)for(let i=0;;i++)try{return await near()}catch(e){if(e.code==='full'||L.done)throw e;e1=e;if(quick&&e.code==='no_party')throw e;if(!id||i>3||e.code!=='no_party')break;await new Promise(y=>setTimeout(y,900))}try{await far();L.slow=true}catch(e){L.slow=false;throw e.code==='full'?e:e1&&e1.code==='no_party'&&e.code!=='no_party'?e1:e}};
+  L.close=()=>{L.done=true;L.w?.now({t:'gone'});L.w?.end();setTimeout(()=>p.destroy(),200)};try{await L.dial()}catch(e){L.close();throw e}return L}
 // friends: each browser waits under its own secret key; only people who have played together know it
 function lobby(){
   let key=ls('sudasia-id','');if(typeof key!=='string'||!key){key=rnd(12);try{localStorage.setItem('sudasia-id',JSON.stringify(key))}catch(e){}}const me='u-'+key,ws=new Map();const tell=d=>{for(const w of ws.values())w.put('p',{t:'p',d})},r=makeRoom('',me,tell);
@@ -88,8 +98,12 @@ function lobby(){
   let last=0;setInterval(()=>{const near=!document.getElementById('teamp').hidden;if(!p||!p.open||Date.now()-last<(near?9000:60000))return;last=Date.now();for(const f of ls('sudasia-friends',[]))if(f&&/^[a-z0-9]{12}$/.test(f.k)&&f.k!==key&&!ws.has(f.k))greet(p.connect(PRE+'u-'+f.k,{reliable:true,serialization:'json'}),f.k)},1000);
   return r.api}
 const api=lobby();api.web=true;api.host=false;
+api.drop=()=>{const l=link;link=null;l?.close()};
+// is a party with this code being played right now?
+api.look=async code=>{const q=new Peer(opts());q.on('error',()=>{});const a=await new Promise(y=>{setTimeout(()=>y(false),6000);q.on('error',()=>y(false));q.on('open',()=>{const c=q.connect(PRE+'p-'+code,{reliable:true,serialization:'json'});c.on('open',()=>c.send({t:'who',h:'a',n:-1,s:0}));c.on('data',o=>{if(o&&o.t==='who')y(true)})})});setTimeout(()=>q.destroy(),200);if(a)return true;
+  const sec=await secret(code),l=[],me='g'+rnd(9);try{return await new Promise(y=>{setTimeout(()=>y(false),7000);for(const u of RELAYS())l.push(relay(u,sec,'/g/'+me,o=>{if(o.d&&o.d.t==='a')y(true)},R=>R.say('/h',{f:me,d:{t:'q'}})))})}finally{l.forEach(R=>R.close())}};
 api.join=async name=>{const x=name.endsWith('-x'),code=name.replace(/^nite-/,'').replace(/-x$/,'');
-  if(!link||link.code!==code){link?.close();link=null;link=await(api.host?hostLink(code):guestLink(code))}
+  if(!link||link.code!==code){link?.close();link=null;link=await(api.host?hostLink(code,api.take):guestLink(code,api.id))}
   const L=link,r=L.rooms[x?1:0];L.users++;r.api.leave=async()=>{if(r.gone)return;r.gone=true;if(--L.users<=0){if(link===L)link=null;setTimeout(()=>L.close(),150)}};return r.api};
 window.claude={use:async n=>n==='room'?api:null};
 })();
