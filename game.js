@@ -128,7 +128,8 @@ const coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:f
 const strong=/RTX|GTX 1[0-9]{3}|RX [5-9]\d{3}|Apple M\d|Arc/i.test(gpu);
 // a graphics card built into the processor starts light
 const START=REAL.on?3:2;
-let calm=3;let look0=(()=>{try{const o=JSON.parse(localStorage.getItem('sudasia-look'));return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),pick=[0,1,2].includes(look0.k)?look0.k:null,lv=Number.isInteger(look0.c)&&look0.c>=0&&look0.c<6?look0.c:coarse?2:strong?0:feeble?START:1,rs=1,gq=pick??Math.max(0,2-lv),pr=1;const ratio=()=>Math.min(devicePixelRatio||1,[coarse?1.25:1,1.25,1.75][gq],Math.sqrt([coarse?1.7e6:2.1e6,2.3e6,4.2e6][gq]/(innerWidth*innerHeight||1)));const FAR=[80,98,115],SPAN=[24,28,34];ren.setPixelRatio(pr=ratio());
+// the saved level belongs to one graphics card: with another card the game tries again
+let calm=3;let look0=(()=>{try{const o=JSON.parse(localStorage.getItem('sudasia-look'));if(!o||typeof o!=='object')return{};if(o.g!==gpu)delete o.c;return o}catch(e){return{}}})(),pick=[0,1,2].includes(look0.k)?look0.k:null,lv=Number.isInteger(look0.c)&&look0.c>=0&&look0.c<6?look0.c:coarse?2:strong?0:feeble?START:1,rs=1,gq=pick??Math.max(0,2-lv),pr=1;const ratio=()=>Math.min(devicePixelRatio||1,[coarse?1.25:1,1.25,1.75][gq],Math.sqrt([coarse?1.7e6:2.1e6,2.3e6,4.2e6][gq]/(innerWidth*innerHeight||1)));const FAR=[80,98,115],SPAN=[24,28,34];ren.setPixelRatio(pr=ratio());
 ren.shadowMap.enabled=true;ren.shadowMap.type=strong?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.08,420);scene.add(cam);
 scene.fog=new THREE.Fog(0xffffff,38,115);
@@ -2313,7 +2314,7 @@ let hT=0,seeT=0;const HN=48,halos=(()=>{const c=document.createElement('canvas')
 const fx=makeFx({ren,scene,cam,sea,sky,skyU,seaU,still,hide:()=>[outline,...lawn,...plants,motes,halos,...[...net.mates.values()].map(m=>m.tag).filter(Boolean)],heroOn:v=>{const o=hero.g.visible;hero.g.visible=mode==='play'&&!ride||o?v||o&&view3:o;return o}});fx.speed=look0.s!==0;fx.lite=!strong;
 function setLook(n){gq=n;rs=1;calm=3;const m=gq>1?rich:plain;if(mats[0]!==m){mats[0]=m;for(const c of chunks)if(c&&c[0]&&!REAL.on)c[0].material=m}handKey=heroHeld='?';sun.castShadow=true;{const c=sun.shadow.camera,v=SPAN[gq];c.left=c.bottom=-v;c.right=c.top=v;c.updateProjectionMatrix()}const z=gq>1&&strong?2048:gq>1?1536:1024;if(sun.shadow.mapSize.x!==z){sun.shadow.mapSize.set(z,z);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}ren.setPixelRatio(pr=ratio()*rs);fx.set(gq);size();if(S&&mode!=='load')buildLawn();lookUi()}
 function lookUi(){document.querySelectorAll('#gq button').forEach((b,i)=>b.setAttribute('aria-pressed',String((pick===null?3:pick)===i)));$('spd').setAttribute('aria-pressed',String(fx.speed));$('spd').textContent=fx.speed?'يعمل':'متوقف'}
-const keepLook=()=>{try{localStorage.setItem('sudasia-look',JSON.stringify({k:pick,s:fx.speed?1:0,m:mvol,c:lv}))}catch(e){}};
+const keepLook=()=>{try{localStorage.setItem('sudasia-look',JSON.stringify({k:pick,s:fx.speed?1:0,m:mvol,c:lv,g:gpu}))}catch(e){}};
 if(REAL.can){const d=document.createElement('div');d.className='opt';d.innerHTML='<b>شكل العالم</b><span><button>مكعبات</button><button>واقعي</button></span>';$('gq').closest('.opt').before(d);d.querySelectorAll('button').forEach((b,i)=>{b.id=i?'styR':'styB';b.className=(i===1)===REAL.on?'on':'';b.setAttribute('aria-pressed',(i===1)===REAL.on);b.onclick=()=>{if((i===1)===REAL.on)return;save();REAL.pick(i?'real':'blocks')}});if(REAL.on){const c=document.createElement('div');c.className='opt';c.innerHTML='<b>من صنع المجسمات</b><span><button id=madeB>الأسماء</button></span>';d.after(c);c.querySelector('button').onclick=()=>REAL.credits()}}
 document.querySelectorAll('#gq button').forEach((b,i)=>b.onclick=()=>{pick=i>2?null:i;tried=null;capped=false;if(pick===null){lv=coarse?2:strong?0:feeble?START:1;level(lv)}else{setLook(pick);ease()}keepLook()});$('spd').onclick=()=>{fx.speed=!fx.speed;lookUi();keepLook()};
 $('qv').parentNode.hidden=!canQuick;$('qv').textContent=quick?'يعمل':'متوقف';$('qv').setAttribute('aria-pressed',String(quick));$('qv').onclick=()=>{try{quick?localStorage.setItem('sudasia-slowview','1'):localStorage.setItem('sudasia-slowview','0')}catch(e){}if(!net.room)save();$('qv').textContent='نعيد فتح اللعبة…';setTimeout(()=>location.reload(),300)};
@@ -2324,7 +2325,7 @@ let last=performance.now(),saveT=0,slow=0,frames=0,low=0,high=0,tried=null,cappe
 // If a step down does not make it faster, the browser itself is holding the speed (battery saver), so go back to the clear picture.
 function level(n){const g=Math.max(0,2-n);if(gq!==g)setLook(g);rs=[1,1,1,.85,.72,.55][n];sun.castShadow=n<4;calm=2;size();ease()}
 // the realistic look also draws fewer plants when the computer is slow
-function ease(){if(REAL.on)REAL.ease(pick===null?[1,.85,.75,.6,.5,.4][lv]:gq?1:rs<1?.5:.75)}
+function ease(){fx.dim=REAL.on&&(pick===null?lv>2:!gq&&rs<1);if(REAL.on)REAL.ease(pick===null?[1,.85,.75,.6,.5,.4][lv]:gq?1:rs<1?.5:.75)}
 function pace(raw){
   if(document.hidden||raw>.4)return;if(calm>0){calm-=raw;frames=slow=0;return}
   frames++;slow+=raw;if(slow<1.5)return;const fps=frames/slow;$('fpsv').textContent='السرعة: '+Math.round(fps)+' صورة في الثانية'+(gpu?' · '+gpu.replace(/^ANGLE \([^,]*, |\(0x.*$|Direct3D.*$/g,'').trim():'');frames=slow=0;if(Math.abs(ratio()*rs-pr)>.01)size();if(capped)return;

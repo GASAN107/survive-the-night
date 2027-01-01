@@ -72,7 +72,7 @@ function makeFx({ren,scene,cam,sea,sky,skyU,seaU,hide,heroOn,still}){
   if(o.world){envT+=dt;if(!env||fx.fresh){fx.fresh=false;fx.look()}else if(q){if(!cube)fx.look();if(fx.frame%(q===2?(fx.lite?16:8):20)===0){cc.position.copy(cam.position);cc.updateMatrixWorld();side(fx.face=(fx.face+1)%6);if(envT>(q===2&&!fx.lite?30:60)&&fx.face===5){relight();envT=0}}}else if(envT>60)fx.look();
    if(q&&sea.visible&&o.sea&&!o.under){if(fx.frame%(fx.lite?3:2)===1||!seaU.mOn.value)reflect();seaU.mOn.value=1}else seaU.mOn.value=0;
    if(q===2&&!o.under)ray=shafts(o.noMask,o.rays)}
-  if(fx.frame%(q?2:3)===0||fx.frame<4)ren.shadowMap.needsUpdate=true;ren.render(scene,cam);if(ray)over(rays);
+  if(fx.frame%(q?2:fx.dim?6:3)===0||fx.frame<4)ren.shadowMap.needsUpdate=true;ren.render(scene,cam);if(ray)over(rays);
   if(q===2&&!fx.lite&&fx.spd>.12){const s=ren.getDrawingBufferSize(dbs);if(!shot||shot.image.width!==s.x||shot.image.height!==s.y){if(shot)shot.dispose();shot=new THREE.DataTexture(null,s.x,s.y,THREE.RGBFormat);shot.minFilter=shot.magFilter=THREE.LinearFilter;shot.generateMipmaps=false;bU.m.value=shot}ren.copyFramebufferToTexture(zero,shot);bU.k.value=fx.spd*(q===2?1.15:.85);over(blur)}
  };
  return fx}
