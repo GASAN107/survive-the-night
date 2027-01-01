@@ -1215,7 +1215,7 @@ const okMods=l=>[...new Set((Array.isArray(l)?l:[]).filter(m=>typeof m==='string
 let myMods=okMods(readJ('sudasia-mods')),newMods=[],gunT=0,kick=0,zoomed=false,pull=null,softT=0,dryT=0,rainOn=false,rainT=60,rainK=0;
 const keepMods=()=>{try{localStorage.setItem('sudasia-mods',JSON.stringify(myMods))}catch(e){}};
 // a mod that is switched on for the first time brings a small starting gift
-const joinKit=()=>{if(S.free||!guest())return;for(const m of S.mods)for(const[k,n]of Object.entries(MODS[m].kit||{}))if(has(k)<n)give(k,n-has(k),1)};
+const joinKit=()=>{if(S.free||!guest())return;for(const m of S.mods){if(S.done['kit-'+m])continue;S.done['kit-'+m]=1;for(const[k,n]of Object.entries(MODS[m].kit||{}))if(has(k)<n)give(k,n-has(k),1)}};
 function setMods(l){if(!S||guest())return;const was=S.mods;S.mods=okMods(l);if(!S.free)for(const m of S.mods)if(!S.done['kit_'+m]){S.done['kit_'+m]=1;for(const[k,n]of Object.entries(MODS[m].kit||{}))give(k,n,1)}
   else;else for(const m of S.mods)if(!was.includes(m)&&MODS[m].kit){const k=Object.keys(MODS[m].kit)[0];if(!S.bar.includes(k))S.bar[{guns:6,bombs:5,tools:4}[m]]=k}
   if(realOn!==modOn('real')){realLook(modOn('real'));dressWorld()}makePal();ui=1;tKey='';if(net.host)ev('md',S.mods.join())}
@@ -1547,18 +1547,20 @@ async function closeParty(why){
   if(g&&was){shut();if(document.pointerLockElement)document.exitPointerLock();$('hud').hidden=true;$('bagp').hidden=true;$('menu').hidden=false;$('fade').style.opacity=0;while(mode==='load')await wait();await start(own)}
   drawTeam();
 }
-// what a guest earned goes home with them; the host's land stays with the host
+// a guest's things belong to the host's world: kept here by that world's seed, never mixed with the guest's own worlds
+const VISIT='sudasia-visits';
 function saveGuest(){
-  const o=net.own;if(!o||net.same)return;const b={...S.bag};if(S.egg)b.egg=(b.egg||0)+1;const dn={...S.done};for(const k of WN.map((_,i)=>'w'+i).slice(1))if(!o.done[k])delete dn[k];
-  Object.assign(o,S.free?{}:{bag:b,bar:S.bar,wear:S.wear,hp:S.hp,en:S.en},{sel:S.sel,pet:S.pet,pal:S.pal,done:dn,kills:S.kills,beat:{...o.beat,...net.won},tp:S.tp});if(S.free)delete dn.magic;try{localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}
+  if(!net.own)return;const b={...S.bag};if(S.egg)b.egg=(b.egg||0)+1;const old=net.kept||{},l=readJ(VISIT),all=l&&typeof l==='object'&&!Array.isArray(l)?l:{};
+  net.kept=JSON.parse(JSON.stringify({...old,...(S.free?{}:{bag:b,bar:S.bar,wear:S.wear,hp:S.hp,en:S.en}),sel:S.sel,pet:S.pet,pal:S.pal,done:S.done,task:S.task,kills:S.kills,tp:S.tp,at:Date.now()}));
+  all[S.seed]=net.kept;for(const k of Object.keys(all).sort((x,y)=>(all[y].at||0)-(all[x].at||0)).slice(24))delete all[k];store(VISIT,all);
 }
 async function enterParty(d,seq){shut();
   mode='load';$('load').hidden=$('loadt').hidden=false;$('loadt').textContent='ندخل عالم الفريق…';$('btns').hidden=true;$('teamp').hidden=$('worldp').hidden=$('movep').hidden=true;$('menu').hidden=false;$('hud').hidden=$('bagp').hidden=true;if(document.pointerLockElement)document.exitPointerLock();
-  mobs.forEach(m=>scene.remove(m.g));mobs=[];shots.forEach(q=>scene.remove(q.g));shots=[];lights.clear();dirty.clear();const o=net.own,c=JSON.parse(JSON.stringify(o)),ok=v=>v&&typeof v==='object'?v:{};
+  mobs.forEach(m=>scene.remove(m.g));mobs=[];shots.forEach(q=>scene.remove(q.g));shots=[];lights.clear();dirty.clear();const seed=num(d.seed,0,1e9)|0,l=readJ(VISIT),k0=l&&Object.hasOwn(l,seed)&&l[seed];net.kept=k0&&typeof k0==='object'?k0:null;const c={...fresh(seed),...JSON.parse(JSON.stringify(net.kept||{}))},ok=v=>v&&typeof v==='object'?v:{};
   S={...fresh(num(d.seed,0,1e9)|0),mods:okMods(d.md),free:d.fr?1:0,diff:num(d.df,0,2,1)|0,bag:c.bag,bar:c.bar,sel:c.sel,wear:c.wear,hp:c.hp,en:c.en,pet:c.pet,pal:c.pal,done:c.done,task:c.task,tp:c.tp,kills:c.kills,w:num(d.w,0,WN.length-1)|0,time:num(d.time,0,1),day:num(d.day,1,1e5,1)|0,open:{...ok(d.open)},beat:{...ok(d.beat)},got:Array.isArray(d.got)?d.got.filter(n=>Number.isInteger(n)):[],bd:{...ok(d.bd)},ch:Object.fromEntries(Object.entries(ok(d.ch)).slice(0,2000).filter(([k])=>/^\d:\d+$/.test(k)).map(([k,v])=>[k,cleanChest(v)]))};
   S.dr=Array.isArray(d.dr)?d.dr:[];wed=WN.map((_,i)=>unpack(Array.isArray(d.ed)?d.ed[i]:''));const p=Array.isArray(d.p)?d.p:[];S.p=p.length===3?[num(p[0],3,cx(W-3,0)),num(p[1],0,75),num(p[2],3,cz(D-3))]:null;boss=null;ride=false;net.seen[net.hid]=seq;
   await enter(0,$('load').firstChild);if(!net.room)return;
-  net.ready=true;net.busy=false;joinKit();ui=1;shown='';mode='menu';$('load').hidden=$('loadt').hidden=true;$('btns').hidden=false;$('go').textContent='ادخل والعب مع الفريق';note('أنت مع الفريق!');drawTeam();
+  net.ready=true;net.busy=false;if(S.free&&!net.kept){S.bar=['b6','b10','b13','b14','b5','b11','b12','pick6','b8'];handKey='?'}joinKit();ui=1;shown='';mode='menu';$('load').hidden=$('loadt').hidden=true;$('btns').hidden=false;$('go').textContent='ادخل والعب مع الفريق';note('أنت مع الفريق!');drawTeam();
 }
 // ---- things that happened
 const cellOK=i=>Number.isInteger(i)&&i>=N&&i<cells.length;
