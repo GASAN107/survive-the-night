@@ -165,3 +165,5 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 @media(max-width:760px){.slot canvas{width:30px;height:30px}#bars svg,#xh svg{width:17px;height:17px}}
 @media(max-height:520px){.touch .slot canvas{width:32px;height:32px;margin-bottom:3px}.touch #bars svg,.touch #xh svg{width:17px;height:17px}.touch #dial{width:40px;height:40px}}
 @media(max-width:700px){#bars svg,#xh svg,.touch #bars svg,.touch #xh svg{width:15px;height:15px}#bars{gap:10px}#guard{font-size:12px}}
+#mdr{margin:12px 0;padding:14px;border-radius:18px;background:#ffe3c2}#mdr>b{font-size:19px}#mdr p,#wmr p{margin:6px 0 0}#mdr .pick,#wmr .pick{max-width:360px}#mdrb button,#wmrb button{background:#fff4e6}#wmr{margin:12px 0}
+#mdrb [aria-pressed=true],#wmrb [aria-pressed=true]{background:#17a398;color:#fff}
