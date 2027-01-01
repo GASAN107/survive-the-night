@@ -301,7 +301,7 @@ R9.icon=(k,it)=>{if(!R9.ready||!it||it.set||it.wear)return null;const g=R9.held(
  ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=false;U.kS.value=3.4;U.kA.value=1.5;U.kE.value=1;ctx.sun.intensity=.6;ctx.hemi.intensity=.7;scene.fog.near=500;scene.fog.far=900;ctx.sun.position.copy(ctx.sun.target.position).add(new THREE.Vector3(30,55,50));ctx.sun.updateMatrixWorld();
  ren.setRenderTarget(sh.rt);ren.setClearColor(0,0);ren.clear();ren.render(scene,sh.cam);ren.readRenderTargetPixels(sh.rt,0,0,N,N,sh.b);
  ren.setRenderTarget(keep[0]);ren.toneMappingExposure=keep[1];ren.setClearColor(cc,keep[2]);ren.shadowMap.autoUpdate=keep[3];ren.shadowMap.needsUpdate=keep[4];U.kS.value=keep[5];U.kA.value=keep[6];U.kE.value=keep[7];ctx.sun.position.copy(keep[8]);ctx.sun.intensity=keep[9];ctx.hemi.intensity=keep[10];scene.fog.near=keep[11];scene.fog.far=keep[12];scene.remove(g);
- const a=document.createElement('canvas');a.width=a.height=N;const x=a.getContext('2d'),im=x.createImageData(N,N);for(let j=0;j<N;j++)im.data.set(sh.b.subarray((N-1-j)*N*4,(N-j)*N*4),j*N*4);x.putImageData(im,0,0);const o=document.createElement('canvas');o.width=o.height=84;o.getContext('2d').drawImage(a,0,0,84,84);return o};
+ const a=document.createElement('canvas');a.width=a.height=N;const x=a.getContext('2d'),im=x.createImageData(N,N);for(let j=0;j<N;j++)im.data.set(sh.b.subarray((N-1-j)*N*4,(N-j)*N*4),j*N*4);x.putImageData(im,0,0);return a};
 // the arm comes from the same person you see from behind (V)
 const arms={};let armArg=null;
 const ARM='arms',CURL={grip:[[.95,1.35,.9],[.35,.55,.5]],open:[[.1,.2,.15],[0,.1,.1]],idle:[[.3,.4,.3],[.1,.15,.15]]},BASE={grip:[.1,-.1,1.35],open:[.1,0,0],idle:[.1,0,.6]};
