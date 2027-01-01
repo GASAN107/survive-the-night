@@ -1585,6 +1585,7 @@ newCar('الجرّار','nakhla',['#3fae5a','#ffc93c'],-2.1,.95,1.3,.56,.5,-1.5,
 newCar('سيارة الأحلام الذهبية','owailes',['#c9a227','#23222b'],-2.5,1.9,1.94,.16,.43,-1.62,1.2,[[-2.5,.5],[-2.38,.64],[-1.25,.92],[-.95,.96],[1,1.04],[1.8,1.02],[1.9,.84]],[-1,-.28,.5,1.55,1.44],{wing:2,slim:1,chrome:1,skirt:1,vent:1,lux:1,glow:'#ffe27a',sp:19.5,tune:[523,659,880],grp:'s'});
 newCar('سيارة الجليد','mawja',['#a8d8ff','#ffffff'],-2.2,2.1,1.9,.4,.5,-1.45,1.35,suv(-2.2,2.1,1.16),[-1,-.5,1.35,1.8,1.9],{d4:1,rack:1,bar2:1,ar:1,step:1,glow:'#a8e6ff',sp:14.5,up:8,climb:1,tune:[784,988],grp:'j'});
 newCar('سيارة الحلوى','kawkab',['#ff8fc0','#8fe0c8'],-1.75,1.6,1.7,.26,.4,-1.12,1,[[-1.75,.64],[-1.62,.86],[-1.3,1.02],[-.9,1.08],[.95,1.1],[1.4,.96],[1.6,.64]],[-.88,-.45,.55,1.1,1.76],{round:1,white:1,top2:1,sweet:1,sp:13,tune:[659,784,988],grp:'k'});
+newCar('المستكشفة','jabal',['#23222b','#23222b'],-2.5,2.42,1.94,.3,.42,-1.55,1.28,suv(-2.5,2.42,1.14),[-1.05,-.45,1.75,2.3,1.82],{d4:1,rack:1,step:1,ar:1,sp:16,up:7.2,climb:1,tune:[330,392],grp:'j'});
 const GRP={o:'سيارات خاصة',s:'رياضية',c:'كل يوم',j:'جبال ورمال',k:'كلاسيكية',w:'سيارات العمل'};
 for(const q of CARS)if(q){q.r=q.wl?q.wl[0]:q.r;q.e=q.e||Math.min(q.g[4]-.36+(q.open?.06:0),(q.o.find((v,i)=>v[0]>=0)[1])+.56);q.dx=q.old||q.tr?0:q.w*.22;q.lift=q.e-1.45;q.door=!q.old&&!q.cage&&!q.tr}
 const carShape=(t,pc)=>{const dk='#2f2b3d',gl='#a8e6ff',li='#fff3b0',rl='#ff4f4f',st='#9aa3d2',two=f=>[-1,1].flatMap(f);
@@ -1994,7 +1995,7 @@ function nearestTo(p){const l=matesHere();if(!l.length)return null;let b=null,bd
 // ---- the world, packed small enough to send in pieces
 const pack=m=>{let o=0,c0=-1;return[...m].sort((a,b)=>a[0]-b[0]).map(([i,c])=>{const s=(i-o).toString(36)+(c===c0?'':'.'+c.toString(36));o=i;c0=c;return s}).join(',')};
 const unpack=s=>{const m=new Map();let o=0,c=0;if(typeof s==='string'&&s)for(const q of s.split(',')){const[a,b]=q.split('.');o+=parseInt(a,36);if(b!==undefined)c=parseInt(b,36);if(o>=0&&o<cells.length&&c>=0&&(c===0||B[c]))m.set(o,c)}return m};
-const XM=Math.ceil(cx(W,0)),VER=W+22; // players in one party need the same items and the same land
+const XM=Math.ceil(cx(W,0)),VER=W+23; // players in one party need the same items and the same land
 function makeSnap(){const s=JSON.stringify({z:VER,md:S.mods,mr:S.mr?1:0,fr:S.free,df:S.diff,seed:S.seed,w:S.w,time:r2(S.time),day:S.day,open:S.open,beat:S.beat,got:S.got,ch:S.ch,bd:S.bd||{},p:[r2(P.x),r2(P.y+.1),r2(P.z)],ed:wed.map(pack),dr:S.dr.map(d=>({...d,p:d.p.map(r2)})),org:S.org,ln:S.ln,gs:packGs(),kp:S.kp}),a=[];for(let i=0;i<s.length;i+=1700)a.push(s.slice(i,i+1700));return a}
 // ---- joining and leaving
 const SAY={no_party:'لا يوجد فريق بهذا الرمز الآن. تأكد من الرمز، واطلب من صديقك أن يبقي اللعبة مفتوحة أمامه.',full:'الفريق ممتلئ.',taken:'حاول مرة أخرى.',service:'لم نصل إلى خدمة الربط. تأكد من الإنترنت وحاول بعد قليل.',blocked:'لم يتصل الجهازان. حدّثا الصفحة عندكما، ثم جرّبا شبكة أخرى.',invalid_argument:'الرمز غير صحيح',limit_reached:'الغرف مزدحمة الآن. حاول بعد قليل.',not_permitted:'حسابك لا يستطيع دخول الفرق هنا.',upstream_error:'لم يصل الاتصال. حاول مرة أخرى.'};
