@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" type="image/png" href="icons/192.png">
-<link rel="stylesheet" href="style.css?v=f1d9129d">
+<link rel="stylesheet" href="style.css?v=ad91c738">
 </head>
 <body class="web">
 <div id="intro" aria-label="Owailes. Survive the Night"><div id="st" dir="ltr"><svg viewBox="0 0 120 120"><path d="M60 8 105 34v52L60 112 15 86V34z" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linejoin="round"/><circle cx="43" cy="56" r="13" fill="#fff4e6"/><circle cx="77" cy="56" r="13" fill="#fff4e6"/><circle cx="43" cy="56" r="5.500" fill="#231130"/><circle cx="77" cy="56" r="5.500" fill="#231130"/><path d="M60 64l7 9-7 8-7-8z" fill="#ff6f61"/></svg><b>Owailes</b></div><div id="nm" dir="ltr"><b>Survive</b><i>the</i><b>Night</b></div><p>نجهّز الجزر…</p></div>
@@ -123,7 +123,7 @@
       <div><dt>زر السهم المنقط</dt><dd>ترمي ما في يدك. اضغط مطولًا لترمي الكل</dd></div>
       <div><dt>الشريط في الأسفل</dt><dd>المس الغرض لتمسكه</dd></div>
     </dl>
-    <div id="set"><div class="opt"><b>جودة الرسوم</b><span id="gq"><button>منخفضة</button><button>متوسطة</button><button>عالية</button><button>تلقائي</button></span></div><div class="opt"><b>الموسيقى</b><span class="vol"><input id="mvs" type="range" min="0" max="100" aria-label="صوت الموسيقى"><button id="mmu">إيقاف</button></span></div><div class="opt"><b>دردشة الفريق</b><button id="sayo">تعمل</button></div><p id="fpsv"></p><div class="opt"><b>العرض السريع</b><button id="qv">يعمل</button></div><div class="opt"><b>إحساس السرعة</b><button id="spd">يعمل</button></div></div>
+    <div id="set"><div class="opt"><b>جودة الرسوم</b><span id="gq"><button>منخفضة</button><button>متوسطة</button><button>عالية</button><button>تلقائي</button></span></div><div class="opt"><b>الموسيقى</b><span class="vol"><input id="mvs" type="range" min="0" max="100" aria-label="صوت الموسيقى"><button id="mmu">إيقاف</button></span></div><div class="opt"><b>دردشة الفريق</b><button id="sayo">تعمل</button></div><p id="fpsv"></p><details id="gpuh" hidden><summary>اجعل اللعبة أسرع على هذا الحاسوب</summary><p>المتصفح يستعمل بطاقة الرسوم الضعيفة. إذا كان في حاسوبك بطاقة NVIDIA أو AMD قوية:</p><ol><li>افتح إعدادات Windows، ثم «النظام»، ثم «العرض»، ثم «الرسومات».</li><li>اختر Microsoft Edge من القائمة، أو أضفه.</li><li>اضغط «خيارات» واختر «أداء عالٍ»، ثم احفظ.</li><li>أغلق Edge كله، ثم افتحه من جديد.</li></ol></details><div class="opt"><b>العرض السريع</b><button id="qv">يعمل</button></div><div class="opt"><b>إحساس السرعة</b><button id="spd">يعمل</button></div></div>
     <a id="tab" target="_blank" rel="noopener" hidden>افتح اللعبة في صفحة كاملة</a>
   </div>
 </div>
@@ -165,6 +165,12 @@
     <p id="mapn"></p><canvas id="mapc" width="512" height="512"></canvas>
   </div>
 </div>
+<div id="lapp" class="panel" hidden>
+  <div class="sheet">
+    <header><h2>حاسوب المخترق</h2><button id="lapx">رجوع للعب</button></header>
+    <p id="lapm" aria-live="polite"></p><div id="lapl"></div>
+  </div>
+</div>
 <div id="askp" class="panel" hidden>
   <div class="sheet">
     <header><h2>أفضل مساعد</h2><button id="askx">رجوع للعب</button></header>
@@ -186,9 +192,9 @@
 <script src="lib/three.min.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script>window.PEER_WEB=true</script>
-<script src="net-web.js?v=f1d9129d"></script>
-<script src="world.js?v=f1d9129d"></script>
-<script src="gfx.js?v=f1d9129d"></script>
-<script src="game.js?v=f1d9129d"></script>
+<script src="net-web.js?v=ad91c738"></script>
+<script src="world.js?v=ad91c738"></script>
+<script src="gfx.js?v=ad91c738"></script>
+<script src="game.js?v=ad91c738"></script>
 </body>
 </html>

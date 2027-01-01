@@ -133,4 +133,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 #sayp{pointer-events:auto;background:#fff4e6;border-radius:16px;padding:10px;display:grid;gap:4px}#sayp[hidden]{display:none}#sayf{display:flex;gap:6px}#sayt{flex:1;min-width:0;font:inherit;font-size:17px;padding:8px 12px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);background:#fff;user-select:text}#sayf button{padding:6px 14px;font-size:15px}#sayp small{color:var(--ink);font-size:13px;text-shadow:none}
 @media(max-height:520px){.touch #chat{left:auto;right:max(14px,env(safe-area-inset-right));bottom:auto;top:52px;width:44vw}}
 .touch.say #top{left:calc(max(14px,env(safe-area-inset-left)) + 242px)}.touch.say.pal #top{left:calc(max(14px,env(safe-area-inset-left)) + 300px)}
+#lapp{z-index:3}#lapp .sheet{max-width:640px;background:#10231f;color:#d6ffe9;border:3px solid #3dffa0}#lapp h2,#lapp p{color:#d6ffe9}#lapm{white-space:pre-line;min-height:1.6em}#lapl{display:grid;gap:8px;margin-top:10px}#lapl button{display:grid;gap:2px;text-align:start;background:#173b32;color:#eafff5;padding:12px 18px;border-radius:12px;border:1px solid #2f8f6c}#lapl button:hover,#lapl button:focus-visible{background:#1f5747}#lapl b{font-size:19px}#lapl small{font-size:15px;color:#b6e8d2}
+#gpuh{background:#ffe3c2;border-radius:14px;padding:10px 16px;margin-top:8px}#gpuh summary{cursor:pointer;font-weight:700}#gpuh ol{margin:6px 0;padding-inline-start:22px;line-height:1.6}
+#askp .line{position:sticky;bottom:-2px;background:#fff4e6;padding:8px 0;z-index:1}
 .web #nowon{display:none}

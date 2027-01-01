@@ -120,7 +120,7 @@ function gate(x,z,h,to,A,F){
 }
 // ---------- The far worlds, one for each boss ----------
 // top layers, rock, plaza tiles, pillars and their caps; worlds 1-3 have their own rules below
-const PAL={4:{t:[4,15,4],s:10,r:3,f:[15,13],p:13,c:12,g:[13,15]},5:{t:[25,10,4],s:10,r:29,f:[14,10],p:10,c:26,g:[10,26]},6:{t:[4,14,4],s:13,r:3,f:[14,13],p:14,c:12,g:[14,13]},7:{t:[2,3,4],s:2,r:3,f:[10,2],p:3,c:18,g:[3,2]},8:{t:[1,1,4],s:2,r:3,f:[6,5],p:5,c:12,g:[5,6]}};
+const PAL={4:{t:[4,15,4],s:10,r:3,f:[15,13],p:13,c:12,g:[13,15]},5:{t:[25,10,4],s:10,r:29,f:[14,10],p:10,c:26,g:[10,26]},6:{t:[4,14,4],s:13,r:3,f:[14,13],p:14,c:12,g:[14,13]},7:{t:[2,3,4],s:2,r:3,f:[10,2],p:3,c:18,g:[3,2]},8:{t:[1,1,4],s:2,r:3,f:[6,5],p:5,c:12,g:[5,6]},10:{t:[29,29,4],s:29,r:3,f:[29,18],p:29,c:18,g:[18,29]}};
 function generateFar(s,wd){
   seed=s+wd*7919;cells.fill(0);decor=[];seedSpots=[];const PL=PAL[wd],X=80,Z=72,AR=wd>2?17:15,ah=wd===3?28:SEA+4,sz=134;
   const put=(x,y,z,c)=>{if(y>0&&y<HT&&x>1&&z>1&&x<W-2&&z<D-2)cells[at(x,y,z)]=c};
@@ -139,6 +139,7 @@ function generateFar(s,wd){
         if(wd===2&&r>.99){const t=4+(hash(x,z,5)*7|0);disc(x,z,1,(a,b,q)=>{for(let y=h-2;y<h+t-(q?3+hash(a,b,6)*4:0);y++)put(a,y,b,27)})}
         if(wd===8&&r>.955&&h>SEA+2){const t=4+(hash(x,z,5)*4|0),k=7+(hash(x,z,6)*3|0);let ok=true;disc(x,z,2,(a,b,q)=>{if(q&&cells[at(a,h+2,b)])ok=false});if(ok){for(let y=h;y<h+t;y++)put(x,y,z,5);[2,3,2,1].forEach((R0,i)=>disc(x,z,R0,(a,b)=>{if(!cells[at(a,Math.min(HT-1,h+t-1+i),b)])put(a,h+t-1+i,b,k)}))}}
         if(wd===7&&r>.985){const t=2+(hash(x,z,5)*4|0);disc(x,z,1,(a,b,q)=>{for(let y=h-2;y<h+t-(q?1+hash(a,b,6)*3:0);y++)put(a,y,b,hash(a,y,b)>.93?18:10)})}
+        if(wd===10&&r>.987){const t=5+(hash(x,z,5)*9|0);disc(x,z,1,(a,b,q)=>{for(let y=h-2;y<h+t-(q?hash(a,b,6)*3:0);y++)put(a,y,b,hash(a,y,b)>.86?18:29)})}
         if(PL&&wd<7&&r>.991){const t=3+(hash(x,z,5)*5|0);for(let y=h;y<h+t;y++)put(x,y,z,y===h+t-1&&r>.996?PL.c:PL.p)}
         if(wd===2&&r<.008){for(let y=h;y<h+5;y++)put(x,y,z,5);[2,3,2,1].forEach((R0,i)=>disc(x,z,R0,(a,b)=>{if(!cells[at(a,h+3+i,b)])put(a,h+3+i,b,i%2?9:16)}))}
       }
@@ -151,7 +152,7 @@ function generateFar(s,wd){
   }
   // ring of pillars around the arena, open toward the start
   disc(X,Z,AR+1,(a,b,d)=>{if(d===AR+1&&!(b>Z&&Math.abs(a-X)<7)&&(a*3+b)%5===0)for(let y=ah-2;y<ah+6;y++)put(a,y,b,y===ah+5?(PL?PL.c:26):PL?PL.p:[0,29,27,28][wd])});
-  arena={x:cx(X,Z),y:ah*H,z:cz(Z),r:AR*.98,kind:['','black','yeti','dragon','pieces','smith','boxer','titan','spool'][wd]};
+  arena={x:cx(X,Z),y:ah*H,z:cz(Z),r:AR*.98,kind:['','black','yeti','dragon','pieces','smith','boxer','titan','spool','','hacker'][wd]};
   const gh=wd===3?ah:SEA+3;gate(X,sz+3,gh,0,PL?PL.g[0]:[0,26,27,28][wd],PL?PL.g[1]:[0,29,16,28][wd]);spawn=[cx(X,sz-2),gh*H,cz(sz-2)];
 }
 // veins of precious ore, laid into plain rock so older worlds gain them too
@@ -275,7 +276,14 @@ function wild(s,gates){
   // plank bridges from the eight gate islands out to the wide lands
   for(const o of gates)if(o.to){const X=o.x+OFF,Z=o.z+OFF,l=Math.hypot(X-512,Z-512),ux=(X-512)/l,uz=(Z-512)/l;let sea=0;for(let t=10;t<190;t+=.5){const wob=Math.sin(t/9)*2.2*clamp((t-14)/10),x=Math.round(X+ux*t-uz*wob),z=Math.round(Z+uz*t+ux*wob);if(x<8||z<8||x>W-9||z>D-9||hs[x+z*W]>SEA)break;let top=0;for(let y=SEA;y<HT;y++)if(cells[at(x,y,z)]){top=1;break}if(top&&!sea)continue;
       sea++;disc(x,z,1,(a,b)=>{if(hs[a+b*W]<=SEA&&!cells[at(a,SEA,b)])cells[at(a,SEA,b)]=6});if(sea%16===1)for(let y=1;y<SEA;y++)if(!cells[at(x,y,z)])cells[at(x,y,z)]=5;if(sea%36===18){const a=x+Math.round(-uz*1.4),b=z+Math.round(ux*1.4);for(let y=SEA;y<SEA+3;y++)cells[at(a,y,b)]=5;cells[at(a,SEA+3,b)]=12}}}
+  hackGate(hs);
 }
+// the ninth boss gate stands on a small dark islet beside the north bridge, so the older map stays as it was
+const HACKG=[523,351,10];
+function hackGate(hs){const[X,Z,to]=HACKG,top=SEA+2;disc(X,Z,11,(a,b,d)=>{const i=a+b*W,h=Math.round(d<8?top:top-(d-7));if(d>7&&hs[i]>=h)return;for(let y=1;y<HT;y++)cells[i+y*N]=y<h?(y===h-1&&hash(a,b,31)>.85?18:29):0;hs[i]=h;biomeOf[i]=4});
+  disc(X,Z,3,(a,b)=>{for(let y=SEA-2;y<top+1;y++)cells[at(a,y,b)]=y===top?18:3});for(const s of[-2,2])for(let y=1;y<5;y++)cells[at(X+s,top+y,Z)]=29;for(let i=-2;i<3;i++)cells[at(X+i,top+5,Z)]=29;cells[at(X,top+6,Z)]=12;
+  for(const[a,t]of[[-7,7],[6,9],[0,6]]){const x=X+a,z=Z+(a?-4:-7);for(let y=0;y<t;y++)cells[at(x,top+y,z)]=y%3===1?18:29}
+  portals.push({x:cx(X,Z),y:(top+1)*H,z:cz(Z),to})}
 let places=[];
 // ---------- Space (a mod): a grey land of craters under a black sky ----------
 const SPACE=9;
