@@ -64,7 +64,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-GLTFLoader, water normal picture: three.js, MIT License. meshopt_decoder: meshoptimizer by Arseny Kapoulkine, MIT License.
+GLTFLoader, water normal picture: three.js, MIT License. meshopt_decoder, meshopt_simplifier: meshoptimizer by Arseny Kapoulkine, MIT License.
 
 Cars, guns, bombs, armour and small things (Sketchfab, copies from the Objaverse collection):
 "Fictional supercar - V12 Goblin" by ollitei, CC BY 4.0, https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786 (made smaller, recoloured)
@@ -80,6 +80,9 @@ Cars, guns, bombs, armour and small things (Sketchfab, copies from the Objaverse
 "Tractor" by le0tard, CC BY 4.0, https://sketchfab.com/3d-models/tractor-278fc1e0516c401eba358d3aa2e55635 (made smaller, recoloured)
 "Dune Buggy "jump"" by XP_Frost, CC BY 4.0, https://sketchfab.com/3d-models/dune-buggy-jump-c9838cac69904010923d5024168b0893 (made smaller, recoloured)
 "Ford Explorer Sport" by David_Holiday, CC BY 4.0, https://sketchfab.com/3d-models/ford-explorer-sport-406e9a796d4e4852a2ab67d4d391a119 (badges removed, made smaller, recoloured)
+"Mercedes E Class W212" by better_peter, CC BY 4.0, https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04 (badges and plates removed, made smaller, recoloured)
+"Rolls Royce Ghost" by kurojishi, CC BY 4.0, https://sketchfab.com/3d-models/1f614e803fc24946b83bdc2dd9926d62 (badges and plates removed, made smaller, recoloured)
+"Land Rover Defender 110" by meeww, CC BY 4.0, https://sketchfab.com/3d-models/5773ec04488b46148816b5f7a9f3f44f (badges and plates removed, made smaller, recoloured)
 "9mm Pistol" by TORI106, CC BY 4.0, https://sketchfab.com/3d-models/9mm-pistol-43bc09f5aace4346a8a2b6e1580fc03f (made smaller, recoloured)
 "Submachine Gun" by J.J.West, CC BY 4.0, https://sketchfab.com/3d-models/submachine-gun-85d319704eba40678af7e64df81ec58d (made smaller, recoloured)
 "Quad Barrel Shotgun" by soidev, CC BY 4.0, https://sketchfab.com/3d-models/quad-barrel-shotgun-a564c7b0d4194577baf49e6c5066635d (made smaller, recoloured)
