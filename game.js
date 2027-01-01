@@ -2332,13 +2332,20 @@ function pace(raw){
 // a slow computer draws fewer frames, but time in the game must not slow down: the missed moments are played without drawing them
 function catchUp(dt){clock+=dt;S.time+=dt/DAY;movePlayer(dt);cool=Math.max(0,cool-dt);gunT=Math.max(0,gunT-dt);stepMobs(dt);stepShots(dt);stepWaves(dt);stepShield(dt);stepPet(dt);stepPal(dt);stepRope(dt);stepHoss(dt);stepDrops(dt);stepDis(dt);stepIceWay(dt);if(btn===1){aim();dig(dt)}eyeOff*=Math.exp(-dt*12)}
 // "العرض السريع" makes some computers stop for a whole second now and then. If that keeps happening, turn it off by itself.
-let gapN=0,gapT=0;function watchGaps(raw){if(!quick||mode!=='play'||document.hidden||!document.hasFocus())return;gapT+=raw;if(gapT>60){gapT=0;gapN=0}if(raw>.85&&raw<1.3&&++gapN===4){try{localStorage.setItem('sudasia-slowview','1')}catch(e){}save();log('حدّث الصفحة لتصير اللعبة أسرع.')}}
+// A stop counts only when the game's own work was short, so loading land or models does not count.
+let gapN=0,gapT=0,workT=0,onBat=false,batSaid=false,slowT0=0;
+function watchGaps(raw){if(mode!=='play'||document.hidden||!document.hasFocus()){slowT0=0;return}
+  if(onBat&&!batSaid){slowT0=raw>.024?slowT0+raw:Math.max(0,slowT0-raw);if(slowT0>12){batSaid=true;log('الكمبيوتر على البطارية فتبطؤ اللعبة. وصّل الشاحن لتصير أسرع.')}}
+  if(!quick)return;gapT+=raw;if(gapT>60){gapT=0;gapN=0}if(raw>.28&&raw<1.3&&workT<raw*300&&++gapN===5){try{localStorage.setItem('sudasia-slowview',onBat?'b':'1')}catch(e){}save();log('حدّث الصفحة لتصير اللعبة أسرع.')}}
+// On battery Windows slows the processor and the card down. The game then starts lighter, and looks again when the charger is in.
+const battery=async()=>{try{const b=await Promise.race([navigator.getBattery(),new Promise(r=>setTimeout(r,400))]);if(!b)return;const set=e=>{onBat=!b.charging;if(onBat&&pick===null&&lv<1)level(lv=1);if(onBat)rose=true;else{if(e)rose=false;if(localStorage.getItem('sudasia-slowview')==='b')localStorage.removeItem('sudasia-slowview')}};set();b.addEventListener('chargingchange',set)}catch(e){}};
 // Laptops with two graphics cards often give the browser the weak one. The page cannot change that, so it says how to.
 const weakCard=/Windows/.test(navigator.userAgent)&&!strong&&/Intel|Radeon\(TM\) Graphics|Vega/i.test(gpu);$('gpuh').hidden=!weakCard;
 let rose=look0.c>0;
 setLook(gq);if(pick===null)level(lv);
+function frame(now){requestAnimationFrame(frame);const a=performance.now();tick(now);workT=performance.now()-a}
 function tick(now){
-  requestAnimationFrame(tick);const raw=(now-last)/1000;last=now;watchGaps(raw);let dt=Math.min(.25,Math.max(0,raw));if(S&&mode==='play'&&dt>.05){const n=Math.ceil(dt/.05);dt/=n;for(let i=1;i<n&&mode==='play';i++)catchUp(dt)}else dt=Math.min(.05,dt);clock+=dt;if(!S||mode==='load'||mode==='travel')return;
+  const raw=(now-last)/1000;last=now;watchGaps(raw);let dt=Math.min(.25,Math.max(0,raw));if(S&&mode==='play'&&dt>.05){const n=Math.ceil(dt/.05);dt/=n;for(let i=1;i<n&&mode==='play';i++)catchUp(dt)}else dt=Math.min(.05,dt);clock+=dt;if(!S||mode==='load'||mode==='travel')return;
   if(mode==='play'){
     movePlayer(dt);cool=Math.max(0,cool-dt);gunT=Math.max(0,gunT-dt);
     for(let i=S.grow.length;i--;){const g=S.grow[i];g[1]-=dt;if(g[1]<=0&&S.w)g[1]=1;else if(g[1]<=0){const y=g[0]/N|0,r=g[0]%N;S.grow.splice(i,1);if(cells[g[0]]===20)setCell(r%W,y,r/W|0,19)}}
@@ -2370,6 +2377,6 @@ window.sudasia={chunks,live,cam,ren,scene,sun,hemi,seaU,skyU,fx,away,prot,brand,
 const T0=performance.now(),intro=$('intro');let introT=0;
 function endIntro(){if(introT||!intro)return;introT=1;intro.classList.add('out');setTimeout(()=>intro.remove(),700)}
 if(window.NOINTRO)intro.remove();else{let skip=false;const go=()=>{skip=true};intro.addEventListener('pointerup',go);addEventListener('keydown',go,{once:true});const w=setInterval(()=>{if(mode!=='load'&&(skip||performance.now()-T0>6200)){clearInterval(w);endIntro()}else if(performance.now()-T0>6200)intro.classList.add('wait')},120)}
-new Promise(r=>window.NOINTRO?r():requestAnimationFrame(()=>setTimeout(r,80))).then(()=>start(readSave())).catch(e=>{$('loadt').textContent='حدث خطأ أثناء تجهيز العالم. حدّث الصفحة.';console.error(e)});
-requestAnimationFrame(tick);
+new Promise(r=>window.NOINTRO?r():requestAnimationFrame(()=>setTimeout(r,80))).then(battery).then(()=>start(readSave())).catch(e=>{$('loadt').textContent='حدث خطأ أثناء تجهيز العالم. حدّث الصفحة.';console.error(e)});
+requestAnimationFrame(frame);
 }
