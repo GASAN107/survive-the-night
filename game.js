@@ -122,11 +122,13 @@ function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE));return d&
 // On many Windows laptops handing each finished frame to the browser costs more than drawing it (measured: 30 frames a second
 // for an empty picture, 60 with this). So on Windows with a real graphics card the picture goes straight to the screen. "العرض السريع" turns it off.
 const cv=$('view'),phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent),gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl',{powerPreference:'high-performance'}),x=g.getExtension('WEBGL_debug_renderer_info'),n=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch(e){return''}})(),
-  canQuick=!phone&&/Windows/.test(navigator.userAgent)&&/Direct3D|D3D/i.test(gpu)&&!/swiftshader|basic render|warp/i.test(gpu),quick=canQuick&&!(()=>{try{return/^[1b]$/.test(localStorage.getItem('sudasia-slowview'))}catch(e){}})();let ren;if(quick)document.documentElement.classList.add('quick');
-try{const at={alpha:false,antialias:true,depth:true,stencil:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:quick},context=cv.getContext('webgl2',at)||cv.getContext('webgl',at);ren=new THREE.WebGLRenderer({canvas:cv,...(context?{context}:{}),antialias:true,powerPreference:'high-performance'})}catch(e){$('loadt').textContent='المتصفح لا يستطيع تشغيل الرسوم ثلاثية الأبعاد. جرّب متصفح Chrome أو Edge.';throw e}
+  feeble=/Windows|Linux/.test(navigator.userAgent)&&!phone&&/Intel|Radeon\(TM\) Graphics|Vega/i.test(gpu)&&!/Arc/i.test(gpu),canQuick=!phone&&/Windows/.test(navigator.userAgent)&&/Direct3D|D3D/i.test(gpu)&&!/swiftshader|basic render|warp/i.test(gpu),quick=canQuick&&!(()=>{try{return/^[1b]$/.test(localStorage.getItem('sudasia-slowview'))}catch(e){}})();let ren;if(quick)document.documentElement.classList.add('quick');
+try{const at={alpha:false,antialias:!feeble,depth:true,stencil:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:quick},context=cv.getContext('webgl2',at)||cv.getContext('webgl',at);ren=new THREE.WebGLRenderer({canvas:cv,...(context?{context}:{}),antialias:!feeble,powerPreference:'high-performance'})}catch(e){$('loadt').textContent='المتصفح لا يستطيع تشغيل الرسوم ثلاثية الأبعاد. جرّب متصفح Chrome أو Edge.';throw e}
 const coarse=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||/iPhone|iPad|Android/.test(navigator.userAgent);
 const strong=/RTX|GTX 1[0-9]{3}|RX [5-9]\d{3}|Apple M\d|Arc/i.test(gpu);
-let calm=3;let look0=(()=>{try{const o=JSON.parse(localStorage.getItem('sudasia-look'));return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),pick=[0,1,2].includes(look0.k)?look0.k:null,lv=Number.isInteger(look0.c)&&look0.c>=0&&look0.c<6?look0.c:coarse?2:strong?0:1,rs=1,gq=pick??Math.max(0,2-lv),pr=1;const ratio=()=>Math.min(devicePixelRatio||1,[coarse?1.25:1,1.25,1.75][gq],Math.sqrt([coarse?1.7e6:2.1e6,2.3e6,4.2e6][gq]/(innerWidth*innerHeight||1)));const FAR=[80,98,115],SPAN=[24,28,34];ren.setPixelRatio(pr=ratio());
+// a graphics card built into the processor starts light
+const START=REAL.on?3:2;
+let calm=3;let look0=(()=>{try{const o=JSON.parse(localStorage.getItem('sudasia-look'));return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),pick=[0,1,2].includes(look0.k)?look0.k:null,lv=Number.isInteger(look0.c)&&look0.c>=0&&look0.c<6?look0.c:coarse?2:strong?0:feeble?START:1,rs=1,gq=pick??Math.max(0,2-lv),pr=1;const ratio=()=>Math.min(devicePixelRatio||1,[coarse?1.25:1,1.25,1.75][gq],Math.sqrt([coarse?1.7e6:2.1e6,2.3e6,4.2e6][gq]/(innerWidth*innerHeight||1)));const FAR=[80,98,115],SPAN=[24,28,34];ren.setPixelRatio(pr=ratio());
 ren.shadowMap.enabled=true;ren.shadowMap.type=strong?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.08,420);scene.add(cam);
 scene.fog=new THREE.Fog(0xffffff,38,115);
@@ -2313,20 +2315,22 @@ function setLook(n){gq=n;rs=1;calm=3;const m=gq>1?rich:plain;if(mats[0]!==m){mat
 function lookUi(){document.querySelectorAll('#gq button').forEach((b,i)=>b.setAttribute('aria-pressed',String((pick===null?3:pick)===i)));$('spd').setAttribute('aria-pressed',String(fx.speed));$('spd').textContent=fx.speed?'يعمل':'متوقف'}
 const keepLook=()=>{try{localStorage.setItem('sudasia-look',JSON.stringify({k:pick,s:fx.speed?1:0,m:mvol,c:lv}))}catch(e){}};
 if(REAL.can){const d=document.createElement('div');d.className='opt';d.innerHTML='<b>شكل العالم</b><span><button>مكعبات</button><button>واقعي</button></span>';$('gq').closest('.opt').before(d);d.querySelectorAll('button').forEach((b,i)=>{b.id=i?'styR':'styB';b.className=(i===1)===REAL.on?'on':'';b.setAttribute('aria-pressed',(i===1)===REAL.on);b.onclick=()=>{if((i===1)===REAL.on)return;save();REAL.pick(i?'real':'blocks')}});if(REAL.on){const c=document.createElement('div');c.className='opt';c.innerHTML='<b>من صنع المجسمات</b><span><button id=madeB>الأسماء</button></span>';d.after(c);c.querySelector('button').onclick=()=>REAL.credits()}}
-document.querySelectorAll('#gq button').forEach((b,i)=>b.onclick=()=>{pick=i>2?null:i;tried=null;capped=false;if(pick===null){lv=coarse?2:strong?0:1;level(lv)}else setLook(pick);keepLook()});$('spd').onclick=()=>{fx.speed=!fx.speed;lookUi();keepLook()};
+document.querySelectorAll('#gq button').forEach((b,i)=>b.onclick=()=>{pick=i>2?null:i;tried=null;capped=false;if(pick===null){lv=coarse?2:strong?0:feeble?START:1;level(lv)}else{setLook(pick);ease()}keepLook()});$('spd').onclick=()=>{fx.speed=!fx.speed;lookUi();keepLook()};
 $('qv').parentNode.hidden=!canQuick;$('qv').textContent=quick?'يعمل':'متوقف';$('qv').setAttribute('aria-pressed',String(quick));$('qv').onclick=()=>{try{quick?localStorage.setItem('sudasia-slowview','1'):localStorage.setItem('sudasia-slowview','0')}catch(e){}if(!net.room)save();$('qv').textContent='نعيد فتح اللعبة…';setTimeout(()=>location.reload(),300)};
 const volUi=()=>{$('mvs').value=Math.round(mvol*100);$('mmu').textContent=mvol?'إيقاف':'تشغيل';if(mus)mus.gain.value=mvol};let mlast=.6;$('mvs').oninput=()=>{mvol=$('mvs').value/100;volUi()};$('mvs').onchange=keepLook;$('mmu').onclick=()=>{if(mvol){mlast=mvol;mvol=0}else mvol=mlast||.6;volUi();keepLook()};volUi();
 function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(pr=ratio()*rs);ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fx.fit()}addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));
 let last=performance.now(),saveT=0,slow=0,frames=0,low=0,high=0,tried=null,capped=false,proof=false;
 // Automatic quality: fewer effects first, a softer picture only at the very end.
 // If a step down does not make it faster, the browser itself is holding the speed (battery saver), so go back to the clear picture.
-function level(n){const g=Math.max(0,2-n);if(gq!==g)setLook(g);rs=[1,1,1,.85,.72,.55][n];sun.castShadow=n<4;calm=3;size()}
+function level(n){const g=Math.max(0,2-n);if(gq!==g)setLook(g);rs=[1,1,1,.85,.72,.55][n];sun.castShadow=n<4;calm=2;size();ease()}
+// the realistic look also draws fewer plants when the computer is slow
+function ease(){if(REAL.on)REAL.ease(pick===null?[1,.85,.75,.6,.5,.4][lv]:gq?1:rs<1?.5:.75)}
 function pace(raw){
   if(document.hidden||raw>.4)return;if(calm>0){calm-=raw;frames=slow=0;return}
   frames++;slow+=raw;if(slow<1.5)return;const fps=frames/slow;$('fpsv').textContent='السرعة: '+Math.round(fps)+' صورة في الثانية'+(gpu?' · '+gpu.replace(/^ANGLE \([^,]*, |\(0x.*$|Direct3D.*$/g,'').trim():'');frames=slow=0;if(Math.abs(ratio()*rs-pr)>.01)size();if(capped)return;
   if(proof){proof=false;if(fps<54&&pick===null&&lv===0){level(lv=1);keepLook();return}}
-  if(tried){const t=tried;tried=null;if(fps<t.fps*1.1&&t.fps>27){capped=true;if(pick===null)level(lv=t.lv);else{rs=1;size()}keepLook();return}keepLook()}
-  if(fps<48){high=0;if(++low<2&&fps>30)return;low=0;if(pick===null?lv<5:rs===1){tried={fps,lv};if(pick===null)level(++lv);else{rs=.85;calm=2;size()}}}
+  if(tried){const t=tried;tried=null;if(fps<t.fps*1.1&&t.fps>27&&pick===null&&!t.two&&lv<4){tried={fps:t.fps,lv:t.lv,two:1};level(lv=Math.min(4,lv+2));return}if(fps<t.fps*1.1&&t.fps>27){capped=true;if(pick===null)level(lv=Math.max(1,t.lv));else{rs=1;size();ease()}keepLook();return}keepLook()}
+  if(fps<48){high=0;if(++low<2&&fps>40)return;low=0;if(pick===null?lv<5:rs===1){tried={fps,lv};if(pick===null)level(lv=Math.min(5,lv+(fps<30?2:1)));else{rs=.85;calm=2;size();ease()}}}
   else{low=0;if(pick===null&&lv===1&&!rose&&!coarse&&fps>57&&++high>4){high=0;rose=proof=true;level(lv=0);keepLook()}}
 }
 // a slow computer draws fewer frames, but time in the game must not slow down: the missed moments are played without drawing them
@@ -2344,7 +2348,7 @@ const battery=async()=>{try{const b=await Promise.race([navigator.getBattery(),n
 // Laptops with two graphics cards often give the browser the weak one. The page cannot change that, so it says how to.
 const weakCard=/Windows/.test(navigator.userAgent)&&!strong&&/Intel|Radeon\(TM\) Graphics|Vega/i.test(gpu);$('gpuh').hidden=!weakCard;
 let rose=look0.c>0;
-setLook(gq);if(pick===null)level(lv);
+setLook(gq);if(pick===null)level(lv);else ease();
 function frame(now){requestAnimationFrame(frame);const a=performance.now();tick(now);workT=performance.now()-a}
 function tick(now){
   const raw=(now-last)/1000;last=now;watchGaps(raw);let dt=Math.min(.25,Math.max(0,raw));if(S&&mode==='play'&&dt>.05){const n=Math.ceil(dt/.05);dt/=n;for(let i=1;i<n&&mode==='play';i++)catchUp(dt)}else dt=Math.min(.05,dt);clock+=dt;if(!S||mode==='load'||mode==='travel')return;

@@ -213,7 +213,7 @@ function dress(){const{ren,sky,skyU,sea,seaU,clouds,bits}=ctx;ground=groundMat()
  glassM=adapt(new THREE.MeshStandardMaterial({color:0xdfeeee,roughness:.06,metalness:0,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}),{key:'glass'});
  {const g=M.r3[0][0].clone();g.computeBoundingSphere();const k=.045/g.boundingSphere.radius;bits.geometry=g.scale(k,k,k).center()}
 }
-R9.attach=c=>{if(!c.scene.environment)c.scene.environment=new THREE.PMREMGenerator(c.ren).fromCubemap(new THREE.WebGLCubeRenderTarget(16,{generateMipmaps:false}).texture).texture;ctx=c;scene=c.scene;R9.q=c.q;plantFar.value=[14,20,30][c.q]};
+R9.attach=c=>{if(!c.scene.environment)c.scene.environment=new THREE.PMREMGenerator(c.ren).fromCubemap(new THREE.WebGLCubeRenderTarget(16,{generateMipmaps:false}).texture).texture;ctx=c;scene=c.scene;R9.q=c.q;R9.ease(R9.k)};
 // ---------- Instances ----------
 const AX=new V3(0,1,0),mt=new THREE.Matrix4(),qt=new THREE.Quaternion(),sv=new V3(),pv=new V3(),col=new THREE.Color();
 const IDF=()=>new THREE.Matrix4();
@@ -221,7 +221,7 @@ const IDF=()=>new THREE.Matrix4();
 function crowd(name,list,mid,o){const out=[];if(o.thin)for(let i=list.length-1;i>0;i--){const j=hash(i,list.length,7)*(i+1)|0,t=list[i];list[i]=list[j];list[j]=t}if(!list.length||!M[name])return out;let bs=null;for(const[g,m0]of M[name]){const leaf=o.leafy&&(m0.alphaTest||m0.transparent||/leaf|L/.test(m0.name)&&m0.alphaTest>0),m=matOf(m0,leaf?{leaf:1,tint:o.tint||0,sway:o.sway||0,fade:o.fade,up:o.up,crown:o.crown}:{sway:o.sway||0,fade:o.fade});
   const s=new THREE.BufferGeometry();s.index=g.index;for(const k in g.attributes)s.setAttribute(k,g.attributes[k]);if(!bs){const b=new THREE.Box3();for(const d of list)b.expandByPoint(pv.set(d[0],d[1],d[2]));b.min.addScalar(-(o.size||1)*1.1);b.max.addScalar((o.size||1)*1.1);bs=b.getBoundingSphere(new THREE.Sphere())}s.boundingSphere=bs;
   const I=new THREE.InstancedMesh(s,m,list.length);if(leaf&&o.tint)I.setColorAt(0,col);list.forEach((d,i)=>{qt.setFromAxisAngle(AX,d[3]);if(d[7])qt.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(d[7],0,d[8])));mt.compose(pv.set(d[0],d[1],d[2]),qt,sv.set(d[4],d[5],d[4]));I.setMatrixAt(i,mt);if(leaf&&o.tint)I.setColorAt(i,col.setRGB(...d[6]))});
-  I.matrixAutoUpdate=false;I.castShadow=!!o.shadow;I.receiveShadow=true;const dm=depthOf(m);if(dm)I.customDepthMaterial=dm;I.userData={n:o.near||0,f:o.far,all:o.thin?list.length:0};out.push(I)}return out}
+  I.matrixAutoUpdate=false;I.castShadow=!!o.shadow;I.receiveShadow=true;const dm=depthOf(m);if(dm)I.customDepthMaterial=dm;I.userData={sh:!!o.shadow,n:o.near||0,f:o.far,all:o.thin?list.length:0};out.push(I)}return out}
 const PET={7:[.95,.42,.52],8:[.95,.58,.12],9:[.50,.34,.78]};
 // the height of the smooth ground right here
 const pos=[];
@@ -236,7 +236,7 @@ R9.build=i=>{const t0=performance.now(),QX=Math.ceil(W/CS),qx=i%QX,qz=i/QX|0,s=s
  if(far.length){const e=impG.clone();e.boundingSphere=new THREE.Sphere(new V3(mid[0],far[0][0][1]+3,mid[1]),22);e.setAttribute('row',new THREE.InstancedBufferAttribute(new Float32Array(far.map(f=>f[1])),1));const I=new THREE.InstancedMesh(e,impM,far.length);far.forEach(([d],n)=>{qt.setFromAxisAngle(AX,d[3]);I.setMatrixAt(n,mt.compose(pv.set(d[0],d[1],d[2]),qt,sv.set(d[4],d[5],d[4])));I.setColorAt(n,col.setRGB(...d[6]))});I.matrixAutoUpdate=false;I.userData={n:TN,f:1e3};out.push(I)}
  // loose leaves, bushes
  const bag={},put=(k,d)=>(bag[k]=bag[k]||[]).push(d);for(const[x,y,z,c]of s.props){const r=hash(x,z,y+70),px=cx(x,z),pz=cz(z);if(LEAF(c)){const p=PET[c];put('loose',[px,y*H-.1,pz,r*6.28,1.25,1.05,p])}else put(c===19?'shrub0':'bush2',[px,gy(px,y*H,pz)-.05,pz,r*6.28,c===19?.72:1.15,c===19?.72:1,[.45,.62,.3]])}
- if(bag.loose)out.push(...crowd('bush1',bag.loose,mid,{leafy:1,tint:LT,sway:.01,shadow:1,far:90,size:2}));if(bag.shrub0)out.push(...crowd('shrub0',bag.shrub0,mid,{leafy:1,sway:.02,shadow:1,far:70,size:2}));if(bag.bush2)out.push(...crowd('bush2',bag.bush2,mid,{leafy:1,sway:.02,shadow:1,far:70,size:2}));
+ if(bag.loose)out.push(...crowd('bush1',bag.loose,mid,{leafy:1,tint:LT,sway:.01,shadow:1,far:[50,70,90][R9.q],size:2}));if(bag.shrub0)out.push(...crowd('shrub0',bag.shrub0,mid,{leafy:1,sway:.02,shadow:1,far:[34,48,70][R9.q],size:2}));if(bag.bush2)out.push(...crowd('bush2',bag.bush2,mid,{leafy:1,sway:.02,shadow:1,far:[34,48,70][R9.q],size:2}));
  // grass, flowers, ferns and stones on free ground
  const sc={},add=(k,d)=>(sc[k]=sc[k]||[]).push(d),dens=[2,5,9][R9.q];for(let z=s.Z0;z<s.Z0+CS;z++)for(let x=s.X0;x<s.X0+CS;x++){const c0=x+z*W;if(x<1||z<1||x>=W-1||z>=D-1)continue;for(let y=tops[c0];y>1;y--){const c=cells[c0+(y-1)*N],a=y<HT?cells[c0+y*N]:0;if(a||!SOIL[c]){if(a&&!LEAF(a)&&a!==5)break;continue}const lush=hash(x>>2,z>>2,80)*.5+hash(x,z,81)*.5;
    if(c===1&&y*H>SEAY+.3)for(let k=0;k<dens;k++){const r=hash(x,z,90+k),r2=hash(x,z,100+k),r3=hash(x,z,110+k);if(r3>.55+lush*.5)continue;const px=cx(x,z)+(r-.5)*1.1,pz=cz(z)+(r2-.5)*.95,h=R9.ground(px,y*H,pz);if(h===null||h<SEAY+.25)continue;const sz=(1.1+r3*1.5)*(.85+lush*.5);add('g'+(r*7|0),[px,h-.015,pz,r2*6.28,sz*1.25,sz])}
@@ -247,7 +247,9 @@ R9.build=i=>{const t0=performance.now(),QX=Math.ceil(W/CS),qx=i%QX,qz=i/QX|0,s=s
  if(s.glass.length){const o=blank();for(const[x,y,z]of s.glass){const ns=z&1?ODD:EVEN;let f=0;for(let e=0;e<8;e++){const n=e<6?get(x+ns[e][0],y,z+ns[e][1]):get(x,e===6?y+1:y-1,z);if(!n||(n!==GLASS&&!SOIL[n]&&!WALL[n]))f|=1<<e}pushCell(o,GLASS,cx(x,z),y*H,cz(z),1,e=>f>>e&1,()=>1)}if(o.ix.length){const g2=toGeo(o);g2.deleteAttribute('color');const m=new THREE.Mesh(g2,glassM);m.renderOrder=2;out.push(m)}}
  for(const m of out)if(m){m.matrixAutoUpdate=false;scene.add(m)}R9.ms=performance.now()-t0;R9.max=Math.max(R9.max||0,R9.ms);R9.sum=(R9.sum||0)+R9.ms;R9.cnt=(R9.cnt||0)+1;return out};
 // which pieces to draw, by distance from the edge of their square
-R9.see=(o,d2,lim)=>{const d=Math.sqrt(d2);for(const m of o)if(m){const u=m.userData;m.visible=d2<lim&&(u.f===undefined||d-9<u.f&&(!u.n||d-9>=u.n));if(u.all)m.count=Math.ceil(u.all*Math.max(.12,Math.min(1,1.25-(d-9)/u.f*1.3)))}};
+// k: a slow computer draws plants only close by, and trees turn into flat pictures sooner
+R9.see=(o,d2,lim)=>{const d=Math.sqrt(d2),k=R9.k;for(const m of o)if(m){const u=m.userData,f=u.f===1e3?u.f:u.f*k;m.visible=d2<lim&&(u.f===undefined||d-9<f&&(!u.n||d-9>=u.n*k));if(u.sh)m.castShadow=k>.6;if(u.all)m.count=Math.ceil(u.all*Math.min(1,k*1.2)*Math.max(.12,Math.min(1,1.25-(d-9)/f*1.3)))}};
+R9.k=1;R9.ease=k=>{R9.k=k;plantFar.value=[14,20,30][R9.q]*k};
 R9.soft=()=>{const o=[];for(const i of Object.keys(ctx.chunks))for(const m of ctx.chunks[i])if(m&&m.isInstancedMesh)o.push(m);return o};
 R9.drop=m=>{if(m.isInstancedMesh){m.dispose();if(m.userData.f===1e3)m.geometry.dispose()}else m.geometry.dispose()};
 // ---------- Furniture ----------
