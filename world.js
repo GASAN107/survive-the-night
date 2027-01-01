@@ -17,11 +17,11 @@ function toCell(px,pz){
 // ---------- Pieces ----------
 // n name, t seconds by hand, k best tool, need minimum tool level, d what you receive
 const B=[null,
-{n:'عشب',t:.6},{n:'تراب',t:.6},{n:'حجر',t:3.6,k:'pick',need:1},{n:'رمل',t:.5},{n:'جذع',t:1.7,k:'axe'},{n:'ألواح',t:1.3,k:'axe'},
+{n:'عشب',k:'shovel',t:.6},{n:'تراب',k:'shovel',t:.6},{n:'حجر',t:3.6,k:'pick',need:1},{n:'رمل',k:'shovel',t:.5},{n:'جذع',t:1.7,k:'axe'},{n:'ألواح',t:1.3,k:'axe'},
 {n:'بتلات وردية',t:.3},{n:'بتلات ذهبية',t:.3},{n:'بتلات بنفسجية',t:.3},{n:'طوب الخلية',t:2.6,k:'pick',need:1},{n:'زجاج',t:.4},{n:'فانوس',t:.4},
-{n:'جص أبيض',t:1.8,k:'pick'},{n:'بلاط أزرق',t:2.2,k:'pick'},{n:'بلاط أحمر',t:2.2,k:'pick'},{n:'ثلج',t:.5},
+{n:'جص أبيض',t:1.8,k:'pick'},{n:'بلاط أزرق',t:2.2,k:'pick'},{n:'بلاط أحمر',t:2.2,k:'pick'},{n:'ثلج',k:'shovel',t:.5},
 {n:'صخر العنبر',t:4.2,k:'pick',need:1,d:'amber'},{n:'صخر البلّور',t:5.5,k:'pick',need:2,d:'crystal'},
-{n:'شجيرة توت',t:.4},{n:'شجيرة',t:.4},{n:'طاولة الصنع',t:1.4,k:'axe'},{n:'موقد',t:1.6,k:'pick'},{n:'سرير',t:.8},{n:'قاع',t:1e9},{n:'رماد',t:.7},{n:'صخر متوهج',t:2.4,k:'pick',need:1},{n:'جليد',t:1.2,k:'pick'},{n:'رخام الرياح',t:2.4,k:'pick',need:1},{n:'صخر أسود',t:3,k:'pick',need:1},{n:'خام الذهب',t:5,k:'pick',need:2,d:'gold'},{n:'خام الألماس',t:7,k:'pick',need:3,d:'diamond'},{n:'خام المعدن الأسطوري',t:16,k:'pick',need:5,d:'star'},...Array.from({length:6},()=>({n:'باب',t:1.3,k:'axe'})),{n:'صندوق',t:1.6,k:'axe'},{n:'زهرة الضوء',t:3,k:'pick'}];
+{n:'شجيرة توت',t:.4},{n:'شجيرة',t:.4},{n:'طاولة الصنع',t:1.4,k:'axe'},{n:'موقد',t:1.6,k:'pick'},{n:'سرير',t:.8},{n:'قاع',t:1e9},{n:'رماد',k:'shovel',t:.7},{n:'صخر متوهج',t:2.4,k:'pick',need:1},{n:'جليد',t:1.2,k:'pick'},{n:'رخام الرياح',t:2.4,k:'pick',need:1},{n:'صخر أسود',t:3,k:'pick',need:1},{n:'خام الذهب',t:5,k:'pick',need:2,d:'gold'},{n:'خام الألماس',t:7,k:'pick',need:3,d:'diamond'},{n:'خام المعدن الأسطوري',t:16,k:'pick',need:5,d:'star'},...Array.from({length:6},()=>({n:'باب',t:1.3,k:'axe'})),{n:'صندوق',t:1.6,k:'axe'},{n:'زهرة الضوء',t:3,k:'pick'}];
 // 33-35 a closed door from the floor up, 36-38 the same door open, 39 a chest, 40 the light bloom: drawn as models, not from the painted sheet
 const DOOR=33,CHEST=39,FLOWER=40,MODEL=c=>c===23||c>=33,isDoor=c=>c>=33&&c<=38,solid=(x,y,z)=>{const c=get(x,y,z);return c>=36&&c<=38?0:c};
 const GLASS=11,GLOW={12:1,22:1,26:1},LAMP={12:1,22:1,40:1};
