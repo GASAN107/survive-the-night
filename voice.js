@@ -8,14 +8,15 @@ const FIRST={hacker:3,mad:5,black:5,dragon:4,pieces:4,smith:4,boxer:4,titan:4,sp
 let pick={},vol=1;try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){for(const k in NAME)if(Number.isInteger(o[k])&&o[k]>0&&o[k]<6)pick[k]=o[k];if(o.vol>=0&&o.vol<=1)vol=o.vol}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({...pick,vol}))}catch(e){}};
 const base=(document.currentScript?.src||'').replace(/[^/]*$/,'')+'voice/',tag=(document.currentScript?.src||'').match(/\?.*$/)?.[0]||'',got={},bufs={};
-const of=who=>pick[who]||FIRST[who]||1;
+// a player who picked another language than Arabic hears the English voices first
+const ar=()=>!window.LANG||LANG.code==='ar',of=who=>pick[who]||(ar()||FIRST[who]>3?FIRST[who]||1:4);
 const load=f=>got[f]=got[f]||new Promise((ok,no)=>{if(window.VOICES?.[f])return ok(window.VOICES[f]);const s=document.createElement('script');s.src=base+f.split('-')[0]+'.js'+tag;s.onload=()=>ok(window.VOICES[f]);s.onerror=()=>{delete got[f];s.remove();no(Error(f))};document.head.append(s)});
 async function sound(ac,who,line){const f=who+'-'+of(who),k=f+'/'+line;if(bufs[k])return bufs[k];const d=await load(f);if(!d||!d[line])throw Error(k);const b=Uint8Array.from(atob(d[line]),c=>c.charCodeAt(0));return bufs[k]=await new Promise((ok,no)=>{const p=ac.decodeAudioData(b.buffer,ok,no);p&&p.catch&&p.catch(no)})}
 let now=null,turn=0;
 function stop(){turn++;if(now){try{now.stop()}catch(e){}now=null}}
 // speak(ac, out, who, line, loudness): starts the sound and stops the one before it. Never throws.
 async function speak(ac,out,who,line,loud=1){if(!ac||!out||!vol||!T.say[who]?.[line])return false;stop();const me=turn;try{const b=await sound(ac,who,line);if(me!==turn||!vol)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1.7*vol*loud;s.connect(g);g.connect(out);s.onended=()=>{if(now===s)now=null};s.start();now=s;api.last=who+'/'+line;return true}catch(e){return false}}
-const text=(who,line)=>T.say[who]?.[line]?.[of(who)>3?1:0]||'';
+const text=(who,line)=>T.say[who]?.[line]?.[ar()&&of(who)>3?1:0]||''; // other languages: i18n.js translates the Arabic line
 const api={T,NAME,speak,stop,text,of,load:who=>{if(T.say[who])load(who+'-'+of(who)).catch(()=>{})},set(who,n){pick[who]=n;keep()},get vol(){return vol},set vol(v){vol=Math.max(0,Math.min(1,+v||0));keep();if(!vol)stop()},
  // which recorded line of the helper is this sentence?
  find(t){for(const w of['pal','mad'])for(const l in T.say[w])if(T.say[w][l][0]===t)return[w,l];return null},last:'',get talking(){return!!now}};
