@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" type="image/png" href="icons/192.png">
-<link rel="stylesheet" href="style.css?v=7f2f5dd8">
+<link rel="stylesheet" href="style.css?v=1d17ed7d">
 </head>
 <body class="web">
 <div id="intro" aria-label="Owailes. Survive the Night"><div id="st" dir="ltr"><svg viewBox="0 0 120 120"><path d="M60 8 105 34v52L60 112 15 86V34z" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linejoin="round"/><circle cx="43" cy="56" r="13" fill="#fff4e6"/><circle cx="77" cy="56" r="13" fill="#fff4e6"/><circle cx="43" cy="56" r="5.500" fill="#231130"/><circle cx="77" cy="56" r="5.500" fill="#231130"/><path d="M60 64l7 9-7 8-7-8z" fill="#ff6f61"/></svg><b>Owailes</b></div><div id="nm" dir="ltr"><b>Survive</b><i>the</i><b>Night</b></div><p>نجهّز العالم…</p></div>
@@ -124,7 +124,7 @@
       <div><dt>زر القطعة الطائرة</dt><dd>ترمي ما في يدك. اضغط مطولًا لترمي الكل</dd></div>
       <div><dt>الشريط في الأسفل</dt><dd>المس الغرض لتمسكه</dd></div>
     </dl>
-    <div id="set"><div class="opt"><b>جودة الرسوم</b><span id="gq"><button>منخفضة</button><button>متوسطة</button><button>عالية</button><button>تلقائي</button></span></div><div class="opt"><b>الموسيقى</b><span class="vol"><input id="mvs" type="range" min="0" max="100" aria-label="صوت الموسيقى"><button id="mmu">إيقاف</button></span></div><div class="opt"><b>دردشة الفريق</b><button id="sayo">تعمل</button></div><p id="fpsv"></p><details id="gpuh" hidden><summary>اجعل اللعبة أسرع على هذا الحاسوب</summary><p>المتصفح يستعمل بطاقة الرسوم الضعيفة. إذا كان في حاسوبك بطاقة NVIDIA أو AMD قوية:</p><ol><li>افتح إعدادات Windows، ثم «النظام»، ثم «العرض»، ثم «الرسومات».</li><li>اختر Microsoft Edge من القائمة، أو أضفه.</li><li>اضغط «خيارات» واختر «أداء عالٍ»، ثم احفظ.</li><li>أغلق Edge كله، ثم افتحه من جديد.</li></ol></details><div class="opt"><b>العرض السريع</b><button id="qv">يعمل</button></div><div class="opt"><b>إحساس السرعة</b><button id="spd">يعمل</button></div></div>
+    <div id="set"><div class="opt"><b>جودة الرسوم</b><span id="gq"><button>منخفضة</button><button>متوسطة</button><button>عالية</button><button>تلقائي</button></span></div><div class="opt"><b>الموسيقى</b><span class="vol"><input id="mvs" type="range" min="0" max="100" aria-label="صوت الموسيقى"><button id="mmu">إيقاف</button></span></div><div class="opt"><b>أصوات الزعماء</b><button id="voxo">اسمع واختر</button></div><div class="opt"><b>دردشة الفريق</b><button id="sayo">تعمل</button></div><p id="fpsv"></p><details id="gpuh" hidden><summary>اجعل اللعبة أسرع على هذا الحاسوب</summary><p>المتصفح يستعمل بطاقة الرسوم الضعيفة. إذا كان في حاسوبك بطاقة NVIDIA أو AMD قوية:</p><ol><li>افتح إعدادات Windows، ثم «النظام»، ثم «العرض»، ثم «الرسومات».</li><li>اختر Microsoft Edge من القائمة، أو أضفه.</li><li>اضغط «خيارات» واختر «أداء عالٍ»، ثم احفظ.</li><li>أغلق Edge كله، ثم افتحه من جديد.</li></ol></details><div class="opt"><b>العرض السريع</b><button id="qv">يعمل</button></div><div class="opt"><b>إحساس السرعة</b><button id="spd">يعمل</button></div></div>
     <a id="tab" target="_blank" rel="noopener" hidden>افتح اللعبة في صفحة كاملة</a>
   </div>
 </div>
@@ -158,6 +158,12 @@
   <div class="sheet">
     <header><h2>المودات</h2><button id="mdx">رجوع</button></header>
     <p>إضافات من صنعنا للعبتك. نزّل المود، ثم اضغط «العب به الآن».</p><p id="mdmsg" role="status"></p><div id="mdr" hidden><b id="mdrn"></b><div id="mdrb" class="pick"></div><p id="mdrh"></p></div><div id="mdl"></div>
+  </div>
+</div>
+<div id="voxp" class="panel" hidden>
+  <div class="sheet">
+    <header><h2>أصوات الزعماء</h2><button id="voxx">رجوع</button></header>
+    <p>اضغط على أي صوت لتسمعه وتختاره. اختيارك يبقى على جهازك.</p><div class="opt"><b>قوة الكلام</b><span class="vol"><input id="voxv" type="range" min="0" max="100" aria-label="قوة صوت الكلام"></span></div><div id="voxl"></div><p class="voxc">الأصوات العربية من تسجيلات <span dir="ltr">ClArTTS (CC BY 4.0)</span> بعد تعديلها، والإنجليزية من <span dir="ltr">Kokoro (Apache 2.0)</span>.</p>
   </div>
 </div>
 <div id="carp" class="panel" hidden>
@@ -203,12 +209,13 @@
 <script src="lib/three.min.js?p=2"></script>
 <script src="lib/peerjs.min.js"></script>
 <script>window.PEER_WEB=true</script>
-<script src="net-web.js?v=7f2f5dd8"></script>
-<script src="world.js?v=7f2f5dd8"></script>
-<script src="gfx.js?v=7f2f5dd8"></script>
+<script src="net-web.js?v=1d17ed7d"></script>
+<script src="world.js?v=1d17ed7d"></script>
+<script src="gfx.js?v=1d17ed7d"></script>
 <script>window.REAL_RAW=true</script>
-<script src="real.js?v=7f2f5dd8"></script>
-<script src="mycar.js?v=7f2f5dd8"></script>
-<script src="game.js?v=7f2f5dd8"></script>
+<script src="real.js?v=1d17ed7d"></script>
+<script src="mycar.js?v=1d17ed7d"></script>
+<script src="voice.js?v=1d17ed7d"></script>
+<script src="game.js?v=1d17ed7d"></script>
 </body>
 </html>
