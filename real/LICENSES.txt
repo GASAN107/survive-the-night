@@ -103,6 +103,14 @@ Cars, guns, bombs, armour and small things (Sketchfab, copies from the Objaverse
 "Dragon Egg" by SkinRender, CC BY 4.0, https://sketchfab.com/3d-models/dragon-egg-95f90e93a7cc4bce8e813411e0c53483 (made smaller, recoloured)
 "car key" by Marie0210, CC BY 4.0, https://sketchfab.com/3d-models/car-key-3b219bc0dd93403eb26b60bb396b2316 (made smaller, recoloured)
 "Spyglass" by Ozhogi, CC BY 4.0, https://sketchfab.com/3d-models/spyglass-286a52802a0e4a9e89a5de34eec86851 (made smaller, recoloured)
+"Victorian Revolver Skytear" by alcorerain, CC BY 4.0, https://sketchfab.com/3d-models/c1340d6fc32842898a3c0bf3061cf043 (made smaller)
+"Assault Rifle PBR" by Mamba_Negra, CC BY 4.0, https://sketchfab.com/3d-models/8c6ed34adaf740318f6ab1b08ac4e7d4 (made smaller)
+"M134 handheld (Minigun)" by boriseviav, CC BY 4.0, https://sketchfab.com/3d-models/8f008c3e18934707a834cde8c72364f5 (made smaller)
+"VECTOR-V1 Automatic Energy Rifle" by valterjherson1, CC BY 4.0, https://sketchfab.com/3d-models/8a2ebfefe35b4b418065df69eb50d52f (made smaller)
+"Budget Plasma Shotgun" by kryik1023, CC BY 4.0, https://sketchfab.com/3d-models/39c3a46fa89442f6b6208a3112a9a1d0 (made smaller, recoloured)
+"Flamethrower" by skudgee, CC BY 4.0, https://sketchfab.com/3d-models/5054829f46a14bf28f70f27424327c71 (made smaller)
+"Heavy Assault Rifle" by valerij1987, CC BY 4.0, https://sketchfab.com/3d-models/1b91aca44b65417f957d9ec30ce8ee19 (made smaller)
+"SciFi Gun" by mrfetch, CC BY 4.0, https://sketchfab.com/3d-models/04a9f3ccb5b14dc38a28b27c1916e18e (made smaller)
 
 fire.webp: fire and smoke, made for this game with our own small fluid simulation.
 
