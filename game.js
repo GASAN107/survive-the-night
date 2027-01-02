@@ -2026,12 +2026,12 @@ const digits=n=>Array.from({length:n},()=>Math.random()*10|0).join(''),typed=t=>
 const myCode=n=>{let c=store('sudasia-code');if(typeof c!=='string'||!/^\d+$/.test(c)||c.length!==n)store('sudasia-code',c=digits(n));return c};
 let tryT=0;const stopTry=()=>{clearTimeout(tryT);tryT=0};
 let comeBack='';let tries=0,after=null; // after: what the player asked for while we were still trying
-async function openParty(code,n=0,take=0){stopTry();if(!n&&!take)comeBack='';if(net.busy&&!net.room){after={code};note('لحظة…');return}tries=n;
+async function openParty(code,n=0,take=0){stopTry();if(!n&&!take)comeBack='';if(net.busy&&!net.room){after={code};note('لحظة…');return}tries=n;if(n&&code&&mode==='load'&&!net.room){tryT=setTimeout(()=>openParty(code,n),600);return}
   if(!net.lobby||net.busy||net.room||!S||mode==='load')return;const host=!code;if(net.lobby.web){net.lobby.host=host;net.lobby.take=!!take;net.lobby.id=''}code=host?net.lobby.web?myCode(8):digits(6):typed(code);if(!/^[a-z0-9]{4,8}$/.test(code)){note(SAY.invalid_argument);return}
   net.busy=true;note(host?'نجهّز فريقك…':'نبحث عن الفريق…');drawTeam();
   try{
-    save();const room=await net.lobby.join('nite-'+code),ex=await net.lobby.join('nite-'+code+'-x');
-    Object.assign(net,{room,ex,code,host,ready:host,hid:null,won:{},out:[],seq:0,seen:{},snap:{},ask:null,parts:[],hold:null,gone:0,same:false,joined:performance.now(),swap:null,late:[],heirs:[],home:false,led:0,solo:0,stay:0});if(host&&!S.org)S.org={k:myKey,w:cur,o:nick};
+    save();const room=await net.lobby.join('nite-'+code),ex=await net.lobby.join('nite-'+code+'-x');while(mode==='load')await wait(); // a world opened meanwhile comes first
+    Object.assign(net,{room,ex,code,host,ready:host,hid:null,won:{},out:[],seq:0,seen:{},snap:{},ask:null,parts:[],hold:null,gone:0,same:false,joined:performance.now(),swap:null,late:[],heirs:[],home:false,led:0,solo:0,stay:0,cut:0,off:0,in:0});if(host&&!S.org)S.org={k:myKey,w:cur,o:nick};
     attach(room,ex);
     if(host){net.busy=false;note('فريقك جاهز! ادعُ أصدقاءك.')}else{net.own=JSON.parse(JSON.stringify({...S,edits:[...wed[0]],ew:wed.slice(1).map(m=>[...m])}));net.ask=[rid(4),0];await ex.presence({q:net.ask})}
     tries=0;lobbyMe();
@@ -2044,9 +2044,9 @@ async function openParty(code,n=0,take=0){stopTry();if(!n&&!take)comeBack='';if(
   drawTeam();
 }
 async function closeParty(why){
-  if(!net.room)return;const g=!net.host,was=net.ready;if(was)save();const{room,ex}=net,own=net.home&&readSave()||net.own;net.swap=null;net.home=false;askStay(false);if(net.host)sought.delete(cur);net.room=net.ex=null;net.ready=net.busy=false;net.code='';net.ask=net.hold=null;net.mates.forEach(dropMate);net.mates.clear();
+  if(!net.room)return;const g=!net.host,was=net.ready,into=net.in;net.in=0;if(was)save();const{room,ex}=net,own=net.home&&readSave()||net.own;net.swap=null;net.home=false;askStay(false);if(net.host)sought.delete(cur);net.room=net.ex=null;net.ready=net.busy=false;net.code='';net.ask=net.hold=null;net.mates.forEach(dropMate);net.mates.clear();
   room.leave().catch(()=>{});ex.leave().catch(()=>{});lobbyMe();if(why){log(why);note(why)}
-  if(g&&was){shut();if(document.pointerLockElement)document.exitPointerLock();$('hud').hidden=true;$('bagp').hidden=true;$('menu').hidden=false;$('fade').style.opacity=0;while(mode==='load')await wait();await start(own)}
+  if(g&&(was||into)){shut();if(document.pointerLockElement)document.exitPointerLock();$('hud').hidden=true;$('bagp').hidden=true;$('menu').hidden=false;$('fade').style.opacity=0;while(mode==='load')await wait();await start(own)}
   drawTeam();
 }
 // a guest's things belong to the host's world: kept here by that world's seed, never mixed with the guest's own worlds
@@ -2056,12 +2056,14 @@ function saveGuest(){
   net.kept=JSON.parse(JSON.stringify({...old,...(S.free?{}:{bag:b,bar:S.bar,wear:S.wear,hp:S.hp,en:S.en,xh:S.xh}),sel:S.sel,pet:S.pet,pal:S.pal,done:S.done,task:S.task,kills:S.kills,tp:S.tp,mz:4,at:Date.now()}));
   all[S.seed]=net.kept;for(const k of Object.keys(all).sort((x,y)=>(all[y].at||0)-(all[x].at||0)).slice(24))delete all[k];store(VISIT,all);
 }
-async function enterParty(d,seq){shut();
+// the guest's own world as it is at the moment of leaving it
+function keepOwn(){const r=net.room;net.room=null;try{save()}finally{net.room=r}net.own=JSON.parse(JSON.stringify({...S,edits:[...wed[0]],ew:wed.slice(1).map(m=>[...m])}))}
+async function enterParty(d,seq){shut();net.in=1;
   mode='load';$('load').hidden=$('loadt').hidden=false;$('loadt').textContent='ندخل عالم الفريق…';$('btns').hidden=true;$('teamp').hidden=$('worldp').hidden=$('movep').hidden=true;$('menu').hidden=false;$('hud').hidden=$('bagp').hidden=true;if(document.pointerLockElement)document.exitPointerLock();
   mobs.forEach(m=>scene.remove(m.g));mobs=[];shots.forEach(q=>scene.remove(q.g));shots=[];lights.clear();dirty.clear();const seed=num(d.seed,0,1e9)|0,here=net.stay&&S&&S.seed===seed&&S.w===d.w?[P.x,P.y+.1,P.z]:null,home=comeHome(d,seed),l=readJ(VISIT),k0=l&&Object.hasOwn(l,seed)&&l[seed];net.kept=k0&&typeof k0==='object'?k0:null;if(net.kept&&net.kept.mz!==4){if(net.kept.pal)delete net.kept.pal.home;net.kept.mz=4}const c=home||{...fresh(seed),...JSON.parse(JSON.stringify(net.kept||{}))},ok=v=>v&&typeof v==='object'?v:{};
   S={...fresh(seed),...(home?{...home,edits:undefined,ew:undefined,solo:0}:{}),org:okOrg(d.org),ln:okLn(d.ln),gs:openGs(d.gs),kp:okKp(d.kp),mods:okMods(d.md),mr:d.mr?1:0,free:d.fr?1:0,diff:num(d.df,0,2,1)|0,bag:c.bag,bar:c.bar,sel:c.sel,wear:c.wear,hp:c.hp,en:c.en,xh:c.xh,pet:c.pet,pal:c.pal,done:c.done,task:c.task,tp:c.tp,kills:c.kills,w:num(d.w,0,WN.length-1)|0,time:num(d.time,0,1),day:num(d.day,1,1e5,1)|0,open:{...ok(d.open)},beat:{...ok(d.beat)},got:Array.isArray(d.got)?d.got.filter(n=>Number.isInteger(n)):[],bd:{...ok(d.bd)},ch:Object.fromEntries(Object.entries(ok(d.ch)).slice(0,2000).filter(([k])=>/^\d+:\d+$/.test(k)).map(([k,v])=>[k,cleanChest(v)]))};
   S.dr=Array.isArray(d.dr)?d.dr:[];wed=WN.map((_,i)=>unpack(Array.isArray(d.ed)?d.ed[i]:''));const p=Array.isArray(d.p)?d.p:[];S.p=p.length===3?[num(p[0],3,cx(W-3,0)),num(p[1],0,75),num(p[2],3,cz(D-3))]:null;if(here)S.p=here;else if(home&&home.p&&home.w===S.w)S.p=home.p;net.stay=1;boss=null;ride=false;net.seen[net.hid]=seq;
-  await enter(0,$('load').firstChild);if(!net.room)return;
+  await enter(0,$('load').firstChild);if(!net.room){mode='menu';return}
   net.ready=true;net.busy=false;if(S.free&&!net.kept&&!home){S.bar=['b6','b10','b13','b14','b5','b11','b12','pick6','b8'];handKey='?'}modBar();ui=1;shown='';mode='menu';$('load').hidden=$('loadt').hidden=true;$('btns').hidden=false;$('go').textContent='ادخل والعب مع الفريق';note(home?'رجعت إلى عالمك. هذا آخر ما وصل إليه أصدقاؤك.':'أنت مع الفريق!');if(net.home)save();else newerCopy();drawTeam();
 }
 // ---- when the one who leads the party leaves
@@ -2093,7 +2095,7 @@ async function follow(s){
     try{L.drop();L.host=false;L.take=false;L.id=s.me;const room=await L.join('nite-'+code),ex=await L.join('nite-'+code+'-x');if(net.swap!==s){if(!net.room)L.drop();return}
       net.room=room;net.ex=ex;net.swap=null;attach(room,ex);rejoined();return}catch(e){if(e&&e.code==='full'){net.swap=null;closeParty('الفريق ممتلئ.');return}}
     await new Promise(r=>setTimeout(r,800))}}
-function rejoined(){net.seen={};net.snap={};net.sent='';net.seq=0;net.out=[];net.gone=0;net.parts=[];net.ask=[rid(4),0]}
+function rejoined(){net.seen={};net.snap={};net.sent='';net.out=[];net.gone=0;net.parts=[];net.ask=[rid(4),0]}
 async function lead(s){
   saveGuest();const me=net.ex&&meIn(net.ex)?.peer||s.me,own=net.home;net.swap=null;net.host=true;net.led=.1;net.hid=null;net.ready=true;rejoined();net.ask=null;net.home=false;
   if(!S.org)S.org={k:myKey,w:cur,o:nick};
@@ -2181,32 +2183,45 @@ const HEAR={
   dg(m,to,i){if(!m.host)return;const d=S.dr.find(q=>q.i===i);if(!d)return;hideDrop(i);if(to&&to===meIn(net.ex)?.peer)gotDrop(d)},
   z(m){if(!net.host)return;if(S.time>.3)S.day++;S.time=.02;clearShades();log(m.n+' نام حتى الصباح. صباح الخير!');ui=1}
 };
+// every player says which world they are in; one who is still in another world is not drawn and changes nothing here
+const astray=d=>!!d&&d.sd!==undefined&&d.sd!==S.seed;
+// a guest that stays apart from the leader (another world, or another land of it) asks for the world again
+function inStep(d,dt){if(!net.ready||net.ask||net.swap||!settled()||!Array.isArray(d.tm)||d.tm[2]===-1){return}
+  const t=astray(d)?3:d.tm[2]!==S.w?15:0;if(!t){net.off=0;return}net.off=(net.off||0)+dt;if(net.off>t){net.off=0;net.ask=[rid(4),0];net.parts=[]}}
 const settled=()=>!['load','travel','faint','sleep'].includes(mode);
 function netTick(){
   const now=performance.now(),idle=Math.min(1,(now-(net.t||now))/1000);if(net.t&&now-net.t>12000)nap=now;net.t=now;if(S&&!guest()){if(net.room&&net.mates.size)S.solo=net.solo=0;else if(mode==='play'){S.solo=(S.solo||0)+idle;net.solo+=idle}if(net.room&&net.led){if(net.led<20&&net.led+idle>=20)S.ln=[...(S.ln||[]),rid(6)].slice(-30);net.led+=idle}}if(!net.room)return;const me=meIn(net.ex);if(!me)return;const xs=others(net.ex),ms=others(net.room);
-  // who is here
+  // The leader's page can close without a goodbye and come back with the same code, maybe with another world open.
+  // Then the line finds the new page by itself: follow that leader, and fetch the world again. The same after a line that was cut for a while.
+  if(!net.host&&net.ready&&!net.swap&&net.hid){
+    const old=ms.some(q=>q.peer===net.hid),q=!old&&ms.find(q=>q.presence&&q.presence.h===1);
+    if(q){net.late=net.out.map(e=>e.slice(1)).filter(e=>KEEP.includes(e[0]));const m=net.mates.get(net.hid);if(m){dropMate(m);net.mates.delete(net.hid)}net.hid=q.peer;net.cut=0;rejoined()}
+    else if(!old)net.cut=1;else if(net.cut&&!net.ask){net.cut=0;net.ask=[rid(4),0];net.parts=[]}
+  }
   for(const q of ms){const d=q.presence;if(!d||!d.n||net.swap&&q.peer===net.swap.old)continue;let m=net.mates.get(q.peer);
     if(!m){if(typeof d.fk==='string')for(const o of[...net.mates.values()])if(o.k===d.fk&&!ms.some(x=>x.peer===o.peer)){dropMate(o);net.mates.delete(o.peer)}if(net.mates.size>=4)continue;m={peer:q.peer,p:new V3(),to:new V3(),yaw:0,pitch:0,u:null,w:-1,n:'',gait:0};net.mates.set(q.peer,m);m.n=nick0(d.n)||'صديق';if(net.ready&&!net.ask&&!(net.led&&net.led<20))log(m.n+' انضم إلى الفريق!');drawTeam()}
     m.n=nick0(d.n)||'صديق';m.host=d.h===1&&(net.hid===null||net.hid===q.peer);m.hid=typeof d.hd==='string'?d.hd:undefined;if(m.host&&!net.host&&!net.hid&&!(net.swap&&q.peer===net.swap.old)){net.hid=q.peer;net.same=d.fk===myKey}if(m.host&&q.peer===net.hid){net.leadN=m.n;net.leadK=d.fk}if(m.host&&q.peer===net.hid)if(Array.isArray(d.hr))net.heirs=d.hr.filter(p=>typeof p==='string').slice(0,4);
     if(d.h===1&&net.host&&!net.lobby.web&&Array.isArray(d.sc)){const a=score(),x=num(d.sc[0],0,9)-a[0]||num(d.sc[1],0,1e9)-a[1]||(q.peer>me.peer?1:-1);if(x>0){giveWay();return}}
     if(typeof d.fk==='string'&&d.fk!==myKey&&m.k!==d.fk){m.k=d.fk.slice(0,16);befriend(m.k,m.n)}
-    if(m.last!==d){m.last=d;hearMate(m,d);if(m.host&&!net.host&&net.ready&&settled())hearMobs(d)}m.seen=now}
+    if(m.last!==d){m.last=d;hearMate(m,d);if(m.host&&!net.host&&net.ready&&settled()&&!astray(d))hearMobs(d)}m.seen=now;if(m.host&&!net.host)inStep(d,idle)}
   for(const m of[...net.mates.values()])if(!ms.some(q=>q.peer===m.peer)&&now-m.seen>3000){dropMate(m);net.mates.delete(m.peer);log(m.n+' خرج من الفريق.');drawTeam()}
   if(!net.host){const h=ms.some(q=>q.presence&&q.presence.h===1);if(net.swap)net.gone=now;else if(h||!net.gone||!net.room.connected()&&now-net.gone<40000)net.gone=h?now:net.gone||now;if(net.ready&&net.hid&&now-net.gone>(net.lobby.web?12000:3500)&&net.room.connected()){leaderGone();return}if(now-net.gone>(net.ready?12000:8000)&&net.room.connected()||now-net.gone>40000){closeParty(net.ready?'انتهى الفريق. رجعت إلى عالمك.':'لا يوجد فريق بهذا الرمز الآن.');return}}
-  if(net.ready&&settled())for(const q of xs){const m=net.mates.get(q.peer),l=q.presence&&q.presence.v;if(!m||!Array.isArray(l))continue;
+  if(net.ready&&settled())for(const q of xs){const m=net.mates.get(q.peer),l=q.presence&&q.presence.v;if(!m||!Array.isArray(l)||astray(m.last))continue;
     for(const e of l){if(!Array.isArray(e)||!Number.isInteger(e[0]))continue;const s=net.seen[q.peer];
       if(s===undefined)net.seen[q.peer]=e[0]-1;else if(e[0]<=s)continue;else if(m.host&&e[0]>s+1&&!net.ask){net.ask=[rid(4),0];net.parts=[];break}
       if(net.ask)break;net.seen[q.peer]=e[0];if(Object.hasOwn(HEAR,e[1]))quietly(()=>{try{HEAR[e[1]](m,...e.slice(2))}catch(x){console.error(x)}});if(!settled())break}
+    if(m.host&&!net.host&&!net.ask&&Number.isInteger(q.presence.n)&&net.seen[q.peer]!==undefined&&q.presence.n>net.seen[q.peer]){net.ask=[rid(4),0];net.parts=[]} // something was missed while the line was cut
     if(!settled())break}
   if(!net.room)return;
   // the copy of the world, piece by piece
-  if(net.ask){const s=xs.map(q=>q.presence&&q.presence.s).find(s=>Array.isArray(s)&&s[0]===me.peer&&s[1]===net.ask[0]);if(s&&s[2]===net.ask[1]&&typeof s[5]==='string'){net.parts[s[2]]=s[5];net.ask=[net.ask[0],s[2]+1];if(!net.ready)note('نحمّل العالم… '+Math.round((s[2]+1)/s[3]*100)+'%');if(s[2]+1>=s[3]){net.ask=null;let d=null;try{d=JSON.parse(net.parts.join(''))}catch(e){}net.parts=[];if(d&&typeof d==='object'&&d.z!==VER){closeParty('عند صديقك نسخة مختلفة من اللعبة. أغلقا الصفحة وافتحاها من جديد.');return}if(!d||typeof d!=='object'){closeParty('لم يصل العالم كاملًا. حاول مرة أخرى.');return}const q=num(s[4],0,1e9);if(net.ready&&d.seed===S.seed&&d.w===S.w&&String(okKp(d.kp))===String(S.kp||[])&&settled()&&resync(d,q))return;if(net.ready)save();net.ready=false;enterParty(d,q)}}}
+  if(net.ask){const s=xs.map(q=>q.presence&&q.presence.s).find(s=>Array.isArray(s)&&s[0]===me.peer&&s[1]===net.ask[0]);if(s&&s[2]===net.ask[1]&&typeof s[5]==='string'&&(s[2]+1<s[3]||settled())){net.parts[s[2]]=s[5];net.ask=[net.ask[0],s[2]+1];if(!net.ready)note('نحمّل العالم… '+Math.round((s[2]+1)/s[3]*100)+'%');if(s[2]+1>=s[3]){net.ask=null;let d=null;try{d=JSON.parse(net.parts.join(''))}catch(e){}net.parts=[];if(d&&typeof d==='object'&&d.z!==VER){closeParty('عند صديقك نسخة مختلفة من اللعبة. أغلقا الصفحة وافتحاها من جديد.');return}if(!d||typeof d!=='object'){closeParty('لم يصل العالم كاملًا. حاول مرة أخرى.');return}const q=num(s[4],0,1e9);if(net.ready&&d.seed===S.seed&&d.w===S.w&&String(okKp(d.kp))===String(S.kp||[])&&settled()&&resync(d,q))return;if(net.ready){save();if(d.seed!==S.seed){net.late=[];log('ننتقل إلى العالم المفتوح الآن…')}}else keepOwn();net.ready=false;enterParty(d,q)}}}
   const out={q:net.ask,s:null};
-  if(net.host){for(const q of xs){const a=q.presence&&q.presence.q;if(!Array.isArray(a)||typeof a[0]!=='string')continue;let s=net.snap[q.peer];if(!s||s.id!==a[0])s=net.snap[q.peer]={id:a[0],seq:net.seq,parts:makeSnap()};const n=num(a[1],0,1e5)|0;if(s.parts[n]!==undefined&&!out.s)out.s=[q.peer,s.id,n,s.parts.length,s.seq,s.parts[n]]}}
+  if(net.host&&settled()){for(const q of xs){const a=q.presence&&q.presence.q;if(!Array.isArray(a)||typeof a[0]!=='string')continue;let s=net.snap[q.peer];if(!s||s.id!==a[0])s=net.snap[q.peer]={id:a[0],seq:net.seq,parts:makeSnap()};const n=num(a[1],0,1e5)|0;if(s.parts[n]!==undefined&&!out.s)out.s=[q.peer,s.id,n,s.parts.length,s.seq,s.parts[n]]}}
   // drop what everyone has confirmed, show the rest
   let low=Infinity;for(const q of xs){const a=q.presence&&q.presence.a,k=a&&a[me.peer]!==undefined?num(a[me.peer],0,1e9):undefined,s=net.snap[q.peer];const v=net.host?s?Math.max(s.seq,k??0):k:q.peer===net.hid?k??0:k;if(v!==undefined)low=Math.min(low,v)}
   while(net.out.length&&net.out[0][0]<=low)net.out.shift();
   let n=0;out.v=[];for(const e of net.out){n+=bytes(e)+1;if(n>(out.s?1500:3000))break;out.v.push(e)}
+  if(net.host&&!net.out.length)out.n=net.seq;
   out.a={};for(const q of xs)if(net.seen[q.peer]!==undefined)out.a[q.peer]=net.seen[q.peer];
   const j=JSON.stringify(out);if(j!==net.sent){net.sent=j;net.ex.presence(out).catch(()=>{})}
   tell();
@@ -2214,7 +2229,7 @@ function netTick(){
 function tell(){
   const o={n:nick,fk:myKey,h:net.host?1:0,hd:net.host?null:net.hid,hr:null,sc:null};if(net.host){const k=S&&S.org&&S.org.k;o.sc=score();o.hr=[...net.mates.values()].filter(m=>m.u).sort((a,b)=>(b.k===k)-(a.k===k)||(b.awake?1:0)-(a.awake?1:0)).map(m=>m.peer)}if(net.ready&&S&&mode!=='load'){o.u=[r2(P.x),r2(P.y),r2(P.z),r2(yaw),r2(pitch),mode==='play'?1:0,mode==='travel'?-1:S.w,r2(shield),S.bar[S.sel]||'',Math.ceil(S.hp),ground?1:0,glide?1:0,swing>.6?1:0];o.g=['head','chest','feet','back'].map(p=>S.wear[p]||'');o.pt=S.pet&&pet0?[r2(S.pet.g),r2(pet0.g.position.x),r2(pet0.g.position.y),r2(pet0.g.position.z),r2(pet0.g.rotation.y),ride?1:0]:null;o.hs=hoss?okRide(hoss.look)+1:0;
     if(net.host){o.tm=[Math.round(S.time*1e4)/1e4,S.day,mode==='travel'?-1:S.w];o.mb=mobs.slice(0,40).map(m=>{const p=m.g.position;return[m.id,KN.indexOf(m.kind),r2(p.x),r2(p.y),r2(p.z),r2(m.g.rotation.y%6.2832),m.scale,Math.ceil(m.hp*4)/4,(m.ice>0?1:0)|(m.aimT>0?2:0)|(m.hitT>0?4:0)|(m.happy>0?8:0)|(m.eat?16:0),...(m.fur?[m.look,m.own?m.own==='me'?me9():m.own:0]:[])]});o.bs=boss?[boss.id,boss.st,r2(boss.t),r2(boss.gait),boss.max,r2(Math.max(0,darkT)),boss.n||0,boss.v||0]:null}}
-  o.mc=MYCAR.cur||null; // only the mark of the shape, never the file
+  o.sd=S&&mode!=='load'?S.seed:undefined;o.mc=MYCAR.cur||null; // only the mark of the shape, never the file
   net.room.presence(o).catch(()=>{});
 }
 const KN=Object.keys(KIND);
@@ -2237,7 +2252,7 @@ let ghosting=false;
 // ---- drawing the others
 const MCOL=[0xd9562f,0x5f6fd0,0xffa62e,0xd860a8];
 function hearMate(m,d){
-  const u=d.u;if(!Array.isArray(u)){m.u=null;return}const n=!m.u;m.u=u;m.w=num(u[6],-1,10,-1);m.awake=u[5]===1;m.to.set(num(u[0],0,XM),num(u[1],-9,99),num(u[2],0,XM));if(n||m.p.distanceTo(m.to)>9)m.p.copy(m.to);m.yaw=num(u[3],-1e6,1e6);m.pitch=num(u[4],-2,2);m.shield=num(u[7],0,1);m.item=typeof u[8]==='string'&&Object.hasOwn(I,u[8])?u[8]:'';m.hp=num(u[9],0,10);m.ground=u[10]===1;m.glide=u[11]===1;if(u[12]===1&&!(m.swing>0))m.swing=1;
+  const u=d.u;if(!Array.isArray(u)||astray(d)){m.u=null;return}const n=!m.u;m.u=u;m.w=num(u[6],-1,10,-1);m.awake=u[5]===1;m.to.set(num(u[0],0,XM),num(u[1],-9,99),num(u[2],0,XM));if(n||m.p.distanceTo(m.to)>9)m.p.copy(m.to);m.yaw=num(u[3],-1e6,1e6);m.pitch=num(u[4],-2,2);m.shield=num(u[7],0,1);m.item=typeof u[8]==='string'&&Object.hasOwn(I,u[8])?u[8]:'';m.hp=num(u[9],0,10);m.ground=u[10]===1;m.glide=u[11]===1;if(u[12]===1&&!(m.swing>0))m.swing=1;
   m.wear=Array.isArray(d.g)?d.g.map(k=>typeof k==='string'&&Object.hasOwn(I,k)&&I[k].wear?k:''):[];m.mc=typeof d.mc==='string'&&/^[0-9a-f]{8}$/.test(d.mc)?d.mc:'';m.hs=num(d.hs,0,4194304)|0;if(m.hs)m.hs=okRide(m.hs-1)+1;m.pet=Array.isArray(d.pt)?d.pt.map(v=>num(v,-1e6,1e6)):null;
 }
 function tag(m){if(!m.tag){const c=document.createElement('canvas');c.width=256;c.height=80;const t=new THREE.CanvasTexture(c);m.tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,fog:false,sizeAttenuation:false,transparent:true}));m.tag.scale.set(.2,.0625,1);m.tag.renderOrder=9;scene.add(m.tag);m.tc=c}
@@ -2246,7 +2261,7 @@ function dropMate(m){if(S&&S.org&&m.k===S.org.k)for(const o of[...mobs])if(o.own
 function drawMates(dt){
   let i=0;for(const m of net.mates.values()){const c=MCOL[i++%4];if(!m.h){m.h=makeHero(c)}const on=!!m.u&&m.w===S.w&&mode!=='load';const h=m.h,g=h.g;if(m.u)tag(m);g.visible=on;if(m.tag)m.tag.visible=on;if(m.d)m.d.g.visible=on&&!!m.pet;if(m.hg)m.hg.g.visible=on&&m.hs>0;if(!on)continue;
     const f=1-Math.exp(-dt*13),ox=m.p.x,oz=m.p.z,oy=m.p.y;m.p.lerp(m.to,f);const v=dt>0?Math.hypot(m.p.x-ox,m.p.z-oz)/dt:0,vy=dt>0?(m.p.y-oy)/dt:0;m.sp=mix(m.sp||0,v,Math.min(1,dt*10));m.gait+=v*dt*1.9;m.swing=Math.max(0,(m.swing||0)-dt*5);const dr=m.pet&&m.pet[5]===1,hs=!dr&&m.hs>0,rd=dr||hs,ps=m.pet?.32+clamp(m.pet[0]/1.35)*1.35*1.15:0;
-    const w=Math.sin(m.gait)*Math.min(1,m.sp/3),s=sm(clamp(m.shield)),[a,b,l,r]=h.limbs;const cr=hs&&CARS[carOf(m.hs-1)],cx0=cr?cr.dx:0,cs=cr&&!cr.old?.78:1,ry=g.rotation.y;g.scale.setScalar(cs);g.position.set(m.p.x-Math.cos(ry)*cx0,m.p.y+(dr?ps*1.12-.55:cs<1?cr.e-(REAL.on?1.27:1.13):hs?liftOf(m.hs-1)-.05:0),m.p.z+Math.sin(ry)*cx0);if(!hs)m.hsIn=0;if(hs){if(!m.hg){const q=new THREE.Group(),e=new THREE.Group();q.add(e);m.hg={g:q,kind:'horse',id:2,gait:0};BUILD.horse(e,m.hg);scene.add(q)}m.hg.look=m.hs-1|4;m.hg.mc=m.mc||'';if(!m.hsIn){m.hsIn=1;if(cr&&cr.door){m.hg.g.position.copy(m.p);openNow(m.hg);m.hg.dcT=.35}}m.hg.g.position.copy(m.p);m.hg.g.rotation.y=g.rotation.y;m.hg.gait+=v*dt;pose(m.hg,dt)}g.rotation.y+=Math.atan2(Math.sin(m.yaw-g.rotation.y),Math.cos(m.yaw-g.rotation.y))*f;h.head.rotation.x=clamp(m.pitch,-.7,.7);
+    const w=Math.sin(m.gait)*Math.min(1,m.sp/3),s=sm(clamp(m.shield)),[a,b,l,r]=h.limbs;const cr=hs&&CARS[carOf(m.hs-1)],cx0=cr?cr.dx:0,cs=cr&&!cr.old?.78:1,ry=g.rotation.y;g.scale.setScalar(cs);{let e=0;if(REAL.on&&m.ground&&!rd){const q=REAL.ground(m.p.x,m.p.y,m.p.z);if(q!==null)e=clamp(q-m.p.y,-.45,.45)}m.fy=(m.fy||0)+(e-(m.fy||0))*Math.min(1,dt*14)}g.position.set(m.p.x-Math.cos(ry)*cx0,m.p.y+(dr?ps*1.12-.55:cs<1?cr.e-(REAL.on?1.27:1.13):hs?liftOf(m.hs-1)-.05:m.fy),m.p.z+Math.sin(ry)*cx0);if(!hs)m.hsIn=0;if(hs){if(!m.hg){const q=new THREE.Group(),e=new THREE.Group();q.add(e);m.hg={g:q,kind:'horse',id:2,gait:0};BUILD.horse(e,m.hg);scene.add(q)}m.hg.look=m.hs-1|4;m.hg.mc=m.mc||'';if(!m.hsIn){m.hsIn=1;if(cr&&cr.door){m.hg.g.position.copy(m.p);openNow(m.hg);m.hg.dcT=.35}}m.hg.g.position.copy(m.p);m.hg.g.rotation.y=g.rotation.y;m.hg.gait+=v*dt;pose(m.hg,dt)}g.rotation.y+=Math.atan2(Math.sin(m.yaw-g.rotation.y),Math.cos(m.yaw-g.rotation.y))*f;h.head.rotation.x=clamp(m.pitch,-.7,.7);
     a.rotation.x=rd?1:mix(-w*.8,1.5,s);b.rotation.x=rd?1:mix(w*.8+(m.swing>0?Math.sin(m.swing*Math.PI)*1.9:.12),1.5,s);a.rotation.z=s*.7;b.rotation.z=-s*.7;l.rotation.x=rd?1.35:!m.ground?.5:w*.85;r.rotation.x=rd?1.35:!m.ground?-.4:-w*.85;l.rotation.z=rd?-.6:0;r.rotation.z=rd?.6:0;
     PART.forEach((p,j)=>{const k=m.wear[j];if(p==='feet')h.boots.forEach(q=>q.visible=!!k);else h.wear[p].visible=!!k;if(k)h.am[p].color.set(base(k)==='armor'?'#5fa8f5':WCOL[I[k].set]||'#ffffff')});
     if(m.held!==m.item){m.held=m.item;h.hold.clear();if(m.item){const q=heldMesh(m.item);q.scale.setScalar(.8);h.hold.add(q)}}h.hold.visible=s<.5;h.cape.visible=base(m.wear[3])==='cloak';
