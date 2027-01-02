@@ -221,8 +221,10 @@ return(s,wd)=>{generate(s,wd);return{cells,spawn,decor,seedSpots,portals,arena,s
 // ---------- The wide world: green plains, forests, deserts, snow, dark lava land and high mountains all round the old map ----------
 const biomeOf=new Uint8Array(N),BIO=['المروج','الغابة الكبيرة','الصحراء','أرض الثلج','أرض الحمم','الجبال العالية'];
 // kp: squares of 16 cells that hold something a player made before the roads came. No road and no gate touches them.
-function generate(s,wd=0,kp=[]){
-  cells.fill(0);biomeOf.fill(0);roadLog=null;
+// mp: 2 = the one open land (worlds made since v29). Worlds without it keep the older map, cell for cell.
+let openLand=0;
+function generate(s,wd=0,kp=[],mp=0){
+  cells.fill(0);biomeOf.fill(0);roadLog=null;openLand=!wd&&mp===2?2:0;if(openLand)return landAll(s);
   if(wd===SPACE)return moon(s);
   if(wd!==3){cells.fill(24,0,N);cells.fill(4,N,N*3)}
   const g=wd?MID(s,wd):OLD(s),o0=(W-g.W)/2,mx=o0*SX,mz=o0*SZ,mv=p=>[p[0]+mx,p[1],p[2]+mz];
@@ -257,20 +259,20 @@ function OLD(s){
 // highest solid block of every column that is not a plant or a building piece: is it above the sea?
 function lands(){landCol.fill(0);for(let y=SEA,i=0;y<HT;y++){const e=(y+1)*N;for(i=y*N;i<e;i++){const c=cells[i];if(c&&!(c===5||c>=7&&c<=9||c>=12&&c<=14||c===19))landCol[i-y*N]=1}}}
 // wild land all round an inner square that is already there. ring: the newest land, with its shore closer to the older one
-function wildLand({W,OFF,IN,cells,biomeOf,starOre,gates,portals,ring}){
-  const D=W,N=W*D,at=(x,y,z)=>x+z*W+y*N,disc=(x,z,r,f)=>{for(let b=z-r;b<=z+r;b++)for(let a=x-r-1;a<=x+r+1;a++){const d=hexDist(x,z,a,b);if(d<=r&&a>0&&b>0&&a<W-1&&b<D-1)f(a,b,d)}},more=ring?W*W/1048576:1;
+function wildLand({W,OFF,IN,cells,biomeOf,starOre,gates,portals,ring,solo}){
+  const D=W,N=W*D,at=(x,y,z)=>x+z*W+y*N,disc=(x,z,r,f)=>{for(let b=z-r;b<=z+r;b++)for(let a=x-r-1;a<=x+r+1;a++){const d=hexDist(x,z,a,b);if(d<=r&&a>0&&b>0&&a<W-1&&b<D-1)f(a,b,d)}},more=ring||solo?W*W/1048576:1;
   const G=4,GW=W/G+2,grid=(f)=>{const o=new Float32Array(GW*GW);for(let z=0;z<GW;z++)for(let x=0;x<GW;x++)o[x+z*GW]=f(x*G,z*G);return o},
     gc=grid((x,z)=>fbm(x/92,z/92,300)),gt=grid((x,z)=>n2(x/150,z/150,320)*.75+n2(x/47,z/47,321)*.25),gm=grid((x,z)=>n2(x/140,z/140,330)*.75+n2(x/43,z/43,331)*.25),gr=grid((x,z)=>1-Math.abs(fbm(x/58,z/58,340)*2-1)),
     lerp=(o,x,z)=>{const a=x>>2,b=z>>2,u=(x&3)/4,v=(z&3)/4,i=a+b*GW;return(o[i]*(1-u)+o[i+1]*u)*(1-v)+(o[i+GW]*(1-u)+o[i+GW+1]*u)*v};
   const hs=new Uint8Array(N),t1=new Uint8Array(N),t2=new Uint8Array(N),t3=new Uint8Array(N),E=OFF+IN;let places=[];
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){
     const i=x+z*W;if(x>=OFF&&x<E&&z>=OFF&&z<E||ring&&!ring[i])continue;const dx=Math.max(OFF-x,x-E+1,0),dz=Math.max(OFF-z,z-E+1,0),d0=Math.hypot(dx,dz),d=d0<70?d0-n2(x/(ring?44:25),z/(ring?44:25),360)*(ring?62:34):d0,e=Math.min(x,z,W-1-x,D-1-z)-n2(x/21,z/21,361)*12;
-    const sh=ring?clamp((d-2)/8):clamp((d-7)/16),l=(lerp(gc,x,z)-(ring?.38:.43))*7*sh*clamp((e-5)/14)-(1-sh)*1.5-(1-clamp((e-5)/14))*1.5;
+    const sh=ring?clamp((d-2)/8):clamp((d-7)/16),l=solo?solo.l(x,z):(lerp(gc,x,z)-(ring?.38:.43))*7*sh*clamp((e-5)/14)-(1-sh)*1.5-(1-clamp((e-5)/14))*1.5;
     if(l<(ring&&x>=OFF-RIM&&x<E+RIM&&z>=OFF-RIM&&z<E+RIM?.02:-.9))continue;const te=lerp(gt,x,z),mo=lerp(gm,x,z),rg=lerp(gr,x,z),n=n2(x/11,z/11,350);
-    let k=te>.6?mo>.52?4:2:te<.4?3:mo>.55?1:mo<.36?5:0;if(l<=0){if(k===4||k===5)k=0}if(!ring||l>0||!biomeOf[i])biomeOf[i]=k;
+    let k=te>.6?mo>.52?4:2:te<.4?3:mo>.55?1:mo<.36?5:0;if(solo)k=solo.k(x,z,k);if(l<=0){if(k===4||k===5)k=0}if(!ring||l>0||!biomeOf[i])biomeOf[i]=k;
     let h=l>0?SEA+Math.min(3,l*6)+n*(k===2?3:4)*clamp(l*3):SEA+Math.max(-7,l*8);
     if(l>.1){const up=clamp((l-.1)*2);h+=Math.pow(clamp(rg*1.7-.85),1.5)*(k===5?26:k===4?20:k===3?15:k===2?4:7)*up;if(k===2)h+=Math.abs(Math.sin(x*.16+n*4+z*.05))*2*up}
-    if(ring)h=Math.min(h,SEA+ring[i]*.8);h=clamp(Math.round(h),2,40);hs[i]=h;if(h<=3)continue;
+    if(ring)h=Math.min(h,SEA+ring[i]*.8);if(solo)h=solo.h(x,z,h,l);h=clamp(Math.round(h),2,40);hs[i]=h;if(h<=3)continue;
     if(h<=SEA+1){t1[i]=t2[i]=4;t3[i]=3}
     else if(k===2){t1[i]=t2[i]=4;t3[i]=h>20?13:3}
     else if(k===3){t1[i]=16;t2[i]=h>24?27:2;t3[i]=3}
@@ -278,7 +280,9 @@ function wildLand({W,OFF,IN,cells,biomeOf,starOre,gates,portals,ring}){
     else if(h>30){t1[i]=16;t2[i]=t3[i]=3}else if(h>22||k===5&&h>19){t1[i]=t2[i]=t3[i]=3}
     else{t1[i]=1;t2[i]=2;t3[i]=3}
   }
+  if(solo)solo.one(hs,t1,t2,t3);
   for(let y=1;y<41;y++){const o=y*N;for(let i=0;i<N;i++){const h=hs[i];if(y<h&&h>3)cells[o+i]=y===h-1?t1[i]:y>=h-3?t2[i]:t3[i]}}
+  if(solo)solo.caves(hs);
   // ore veins
   let q=0;const rn=()=>hash(q++,7,5151),rock=c=>c===3||c===29||c===13;
   const lay=(id,count,len,ok)=>{for(let k=0;k<count*more;k++){let x=6+(rn()*(W-12)|0),z=6+(rn()*(D-12)|0);const h=hs[x+z*W];if(h<6)continue;let y=1+(rn()*(h-1)|0);if(!rock(cells[at(x,y,z)])||!ok(y,h))continue;for(let j=0;j<len;j++){if(x>1&&z>1&&x<W-2&&z<D-2&&y>0&&y<HT&&(!ring||ring[x+z*W])&&rock(cells[at(x,y,z)])){cells[at(x,y,z)]=id;if(id===32)starOre.push(at(x,y,z))}const d=rn()*8|0;if(d<6){const o=nb(z,d);x+=o[0];z+=o[1]}else y+=d===6?1:-1}}};
@@ -286,8 +290,8 @@ function wildLand({W,OFF,IN,cells,biomeOf,starOre,gates,portals,ring}){
   // trees, bushes and rocks of each land
   const put=(x,y,z,c)=>{if(y>0&&y<HT&&x>1&&z>1&&x<W-2&&z<D-2){const i=at(x,y,z);if(!cells[i])cells[i]=c}};
   const tree=(x,z,h,t,k,big)=>{for(let i=0;i<6;i++){const o=nb(z,i),j=x+o[0]+(z+o[1])*W;if(hs[j]>h+1||cells[j+(h+1)*N])return}for(let y=0;y<=t;y++)put(x,h+y,z,5);(big?[2,3,3,2,1]:[2,3,2,1]).forEach((R0,j)=>disc(x,z,R0,(a,b,q)=>{if(!(q===R0&&q>1&&hash(a,b,j+30)<.18))put(a,h+t-1+j,b,k)}))};
-  for(let z=5;z<D-5;z++)for(let x=5;x<W-5;x++){const i=x+z*W,h=hs[i];if(h<SEA+2)continue;const r=hash(x,z,21);if(r>.034&&r<.975||ring&&ring[i]<5)continue;const k=biomeOf[i],g=t1[i];
-    if(g===1){if(r<(k===1?.034:k===5?.008:.007))tree(x,z,h,(k===1?5:3)+(hash(x,z,22)*(k===1?4:3)|0),k===1?20:7+(hash(x>>5,z>>5,4)*3|0),k===1);else if(r>.985)cells[at(x,h,z)]=r>.994?19:20}
+  for(let z=5;z<D-5;z++)for(let x=5;x<W-5;x++){const i=x+z*W,h=hs[i];if(h<SEA+2)continue;const r=hash(x,z,21);if(r>.034&&r<.975||ring&&ring[i]<5||solo&&solo.no(x,z,6))continue;const k=biomeOf[i],g=t1[i];
+    if(g===1){if(r<(k===1?.034:k===5?.008:solo&&n2(x/13,z/13,61)>.6?.03:.007))tree(x,z,h,(k===1?5:3)+(hash(x,z,22)*(k===1?4:3)|0),k===1?20:7+(hash(x>>5,z>>5,4)*3|0),k===1);else if(r>.985)cells[at(x,h,z)]=r>.994?19:20}
     else if(k===2&&r>.997){const t=2+(hash(x,z,5)*3|0);for(let y=0;y<t;y++)put(x,h+y,z,20);if(t>3){const o=nb(z,hash(x,z,6)*6|0);put(x+o[0],h+1,z+o[1],20);put(x+o[0],h+2,z+o[1],20)}}
     else if(k===3&&g===16){if(r<.006)tree(x,z,h,4+(hash(x,z,22)*3|0),16);else if(r>.998)disc(x,z,1,(a,b,q)=>{for(let y=Math.min(h,hs[a+b*W]);y<h+3+hash(x,z,5)*5-(q?2:0);y++)put(a,y,b,27)})}
     else if(k===4&&r>.9965)disc(x,z,1,(a,b,q)=>{for(let y=Math.min(h,hs[a+b*W]);y<h+3+hash(x,z,5)*6-(q?2+hash(a,b,6)*3:0);y++)put(a,y,b,!q&&y>h+4?26:29)})
@@ -296,7 +300,7 @@ function wildLand({W,OFF,IN,cells,biomeOf,starOre,gates,portals,ring}){
   // places worth finding: huts, look-out towers with ore, desert pyramids
   const flat=(x,z,R0)=>{let lo=99,hi=0;disc(x,z,R0,(a,b)=>{const h=hs[a+b*W];lo=Math.min(lo,h);hi=Math.max(hi,h)});return lo>SEA+1&&hi-lo<4?hi:0},
     set=(x,y,z,c)=>{if(y>0&&y<HT)cells[at(x,y,z)]=c},base=(x,z,R0,h,c)=>disc(x,z,R0,(a,b)=>{for(let y=Math.max(1,hs[a+b*W]-2);y<h;y++)set(a,y,b,c);for(let y=h;y<h+12;y++)set(a,y,b,0)});
-  const PN=W/78|0;for(let bz=0;bz<PN;bz++)for(let bx=0;bx<PN;bx++){for(let t=0;t<9;t++){const x=20+bx*78+(hash(bx,bz,60+t)*56|0),z=20+bz*78+(hash(bx,bz,80+t)*56|0);if(x>W-20||z>D-20||x>OFF-14&&x<E+14&&z>OFF-14&&z<E+14)continue;const k=biomeOf[x+z*W],R0=k===2?8:5,h=flat(x,z,R0);if(!h||h>32)continue;
+  const PN=W/78|0;for(let bz=0;bz<PN;bz++)for(let bx=0;bx<PN;bx++){for(let t=0;t<9;t++){const x=20+bx*78+(hash(bx,bz,60+t)*56|0),z=20+bz*78+(hash(bx,bz,80+t)*56|0);if(x>W-20||z>D-20||x>OFF-14&&x<E+14&&z>OFF-14&&z<E+14||solo&&solo.no(x,z,30))continue;const k=biomeOf[x+z*W],R0=k===2?8:5,h=flat(x,z,R0);if(!h||h>32)continue;
     if(k===2){base(x,z,8,h,4);for(let l=0;l<8;l++)disc(x,z,8-l,(a,b,d)=>{if(l>3||d>2||d===8-l)set(a,h+l,b,d===8-l&&l%3===2?17:4)});disc(x,z,1,(a,b,d)=>{if(!d)set(a,h,b,31);else set(a,h,b,30)});for(let a=x+1;a<x+10;a++)for(let y=0;y<3;y++)if(a>x+2)set(a,h+y,z,0);set(x,h+3,z,12);places.push([x,z,2])}
     else if(k===4||k===5||hash(bx,bz,99)<.4){const w=k===4?29:k===3?27:10;base(x,z,3,h,w);for(let y=0;y<9;y++)disc(x,z,3,(a,b,d)=>{if(d===3&&!(b===z&&a>x&&y<3)&&!(y===5&&hash(a,b,7)<.5))set(a,h+y,b,w)});disc(x,z,3,(a,b,d)=>{set(a,h+8,b,d?w:12);if(d===3&&((a+b)&1))set(a,h+9,b,w)});set(x-1,h,z,30);set(x-1,h+1,z,18);set(x,h,z-1,17);set(x-1,h,z+1,k===5?31:30);set(x,h+3,z,12);places.push([x,z,1])}
     else{for(let v=0;v<3;v++){const a=x+Math.round(Math.cos(v*2.1+hash(x,z,1)*3)*(v?12:0)),c=z+Math.round(Math.sin(v*2.1+hash(x,z,1)*3)*(v?12:0)),y0=v?flat(a,c,4):h;if(!y0)continue;const w=[13,6,10][v],f=[15,14,15][v];base(a,c,4,y0,2);disc(a,c,4,(p,o)=>set(p,y0-1,o,k===3?16:1));for(let y=0;y<4;y++)disc(a,c,3,(p,o,d)=>{if(d===3&&!(o===c&&p>a&&y<3))set(p,y0+y,o,y===1&&hash(p,o,5)<.35?11:w);else if(!y)set(p,y0-1,o,6)});disc(a,c,3,(p,o)=>set(p,y0+4,o,f));disc(a,c,1,(p,o)=>set(p,y0+5,o,f));set(a-1,y0,c-1,v===1?22:21);set(a,y0+3,c,12)}places.push([x,z,0])}
@@ -319,7 +323,8 @@ const GATEWAY={1:[26,29],2:[27,16],3:[28,29],4:[13,15],5:[10,26],6:[14,13],7:[3,
 function groundOf(i){let y=HT-1;while(y>0){const c=cells[i+y*N];if(!c||c===5||c>=7&&c<=9||c===19||c===20||c===12){y--;continue}
     if(c===16){let q=y;while(q>0&&cells[i+q*N]===16)q--;const u=cells[i+q*N];if(!u||u===5){y=q;continue}}
     return y+1}return 0}
-function highways(kp){
+// own: the squares of the open land to join. There a road never goes over water, so there are no bridges.
+function highways(kp,own){
   const G=6,M=W/G,MM=M*M,KW=W/16,keep=new Uint8Array(KW*KW);for(const k of kp)if(k>=0&&k<keep.length)keep[k]=1;
   const kept=(x,z)=>keep[(x>>4)+(z>>4)*KW],mid=W/2,sc=toCell(spawn[0],spawn[2]);
   // the old gates: their places stay, the arches go
@@ -328,11 +333,12 @@ function highways(kp){
   // 1. a coarse sheet: height of the ground, and where a road may not go
   const gh=new Uint8Array(MM),no=new Uint8Array(MM),tight=new Uint8Array(MM);
   for(let b=0;b<M;b++)for(let a=0;a<M;a++){const h=gh[a+b*M]=groundOf(a*G+3+(b*G+3)*W);if(a<3||b<3||a>M-4||b>M-4||h>32)no[a+b*M]=1}
+  if(own)for(let b=3;b<M-3;b++)for(let a=3;a<M-3;a++)for(let e=-1;e<2;e++)for(let f=-1;f<2;f++)if(gh[a+e+(b+f)*M]<=SEA+1)no[a+b*M]=1;
   const ban=(x,z,r,no)=>{for(let b=Math.max(0,(z-r)/G|0);b<=Math.min(M-1,(z+r)/G|0);b++)for(let a=Math.max(0,(x-r)/G|0);a<=Math.min(M-1,(x+r)/G|0);a++)no[a+b*M]=1};
   for(let k=0;k<keep.length;k++)if(keep[k]){const x=k%KW*16+8,z=(k/KW|0)*16+8;ban(x,z,21,tight);ban(x,z,11,no)}
-  for(const[x,z,k]of places)ban(x,z,k===0?25:k===2?18:13,no);for(const p of seedSpots){const[x,z]=toCell(p[0],p[2]);ban(x,z,9,no)}ban(sc[0],sc[1],15,no);
+  for(const[x,z,k]of places)ban(x,z,k===0?25:k===2?18:13,no);for(const p of seedSpots){const[x,z]=toCell(p[0],p[2]);ban(x,z,9,no)}ban(sc[0],sc[1],15,no);if(own)for(const[x,z,r]of own.ban)ban(x,z,r,no);
   // 2. a place for each gate: every next one a good turn further round and a little further out
-  const sites=[],turn=hash(1,1,70)*6.283;GATEFAR.forEach((far,k)=>{const to=k<8?k+1:10;let best=null,bv=1e9;
+  const sites=own?own.sites:[],turn=hash(1,1,70)*6.283;if(!own)GATEFAR.forEach((far,k)=>{const to=k<8?k+1:10;let best=null,bv=1e9;
     for(let t=0;t<90;t++){const a=turn+k*2.399963+(hash(k,t,71)-.5)*1.1,c=Math.cos(a),s=Math.sin(a),r=(far+(hash(k,t,72)-.5)*70)/Math.max(Math.abs(c),Math.abs(s)),x=clamp(Math.round(mid+c*r),40,W-41),z=clamp(Math.round(mid+s*r),40,D-41),i=(x/G|0)+(z/G|0)*M;if(no[i])continue;
       let lo=99,hi=0,v=0;for(let b=-2;b<3;b++)for(let e=-2;e<3;e++){const j=i+e+b*M,h=gh[j];lo=Math.min(lo,h);hi=Math.max(hi,h);if(no[j]||tight[j])v+=60}
       v+=(hi-lo)*3+(lo<=SEA?25:0)+(hi>26?20:0);const bio=biomeOf[x+z*W];if(to===1&&bio===4||to===2&&bio===3||to===8&&bio===1)v-=5;for(const q of sites){const d=Math.max(Math.abs(q.x-x),Math.abs(q.z-z));if(d<230)v+=(230-d)*.6}
@@ -384,7 +390,8 @@ function highways(kp){
     for(let y=t;y<HT;y++)if(y<t+15)cells[i+y*N]=0;for(let y=Math.max(1,Math.min(g,t)-2);y<t;y++){const c=cells[i+y*N];if(!c||y>=g||c===5)cells[i+y*N]=3}
     cells[i+(t-1)*N]=d<=3.5?ROAD:d<=4.3?3:g<=SEA?3:top===24||top===5?3:top;if(d<=3.5&&mark[i])cells[i+(t-1)*N]=LINE});
   // 5. the gates and the lamps
-  for(const q of sites){const{x,z,h,to}=q,[A,F]=GATEWAY[to];disc(x,z,6,(a,b,d)=>{if(kept(a,b))return;cells[at(a,h-1,b)]=d<4?F:d===6?A:F;for(let y=h;y<Math.min(HT,h+14);y++)cells[at(a,y,b)]=0});
+  for(const q of sites){const{x,z,h,to}=q,[A,F]=own?[14,13]:GATEWAY[to];disc(x,z,6,(a,b,d)=>{if(kept(a,b))return;cells[at(a,h-1,b)]=d<4?F:d===6?A:F;for(let y=h;y<Math.min(HT,h+14);y++)cells[at(a,y,b)]=0});
+    if(own){if(!q.main){for(let y=0;y<5;y++)cells[at(x,h+y,z)]=14;for(let i=0;i<6;i++){const o=nb(z,i);cells[at(x+o[0],h+4,z+o[1])]=13}cells[at(x,h+5,z)]=12;for(const[a,b]of[[-5,-3],[5,-3]]){for(let y=0;y<3;y++)cells[at(x+a,h+y,z+b)]=13;cells[at(x+a,h+3,z+b)]=12}}continue}
     if(kept(x-5,z-5)||kept(x+5,z-5)||kept(x-5,z+5)||kept(x+5,z+5)){portals.push({x:cx(x,z),y:h*H,z:cz(z),to});continue}
     for(const s of[-2,2])for(let y=0;y<4;y++)cells[at(x+s,h+y,z)]=A;for(let i=-2;i<3;i++)cells[at(x+i,h+4,z)]=A;cells[at(x,h+5,z)]=A;
     for(const[a,b]of[[-5,-3],[5,-3],[-6,0],[6,0]]){for(let y=0;y<3;y++)cells[at(x+a,h+y,z+b)]=A;cells[at(x+a,h+3,z+b)]=12}
@@ -392,6 +399,66 @@ function highways(kp){
   for(const[px,pz]of lamps){const[x,z]=toCell(px,pz),i=x+z*W;if(kept(x,z)||dist[i]<76||sites.some(q=>hexDist(q.x,q.z,x,z)<9))continue;const g=groundOf(i);if(g<=SEA||g>HT-6)continue;for(let y=g;y<g+4;y++)cells[i+y*N]=y===g+3?12:5}
   // grass drawn from the old list must not stand on a road
   const gone=new Set(touched);decor=decor.filter(d=>{const i=d[0]+d[2]*W;return!gone.has(i)||cells[i+(d[1]-1)*N]===1&&!cells[i+d[1]*N]});
+}
+
+// ---------- The open land (v29): one land from end to end with lakes in it, no islands, no bridges, and all nine gates on one square ----------
+let deepSea=()=>false,seaBeach=null;const ISLEZ=230*SZ; // ISLEZ: north of this line is the island's side of the sea
+const SQUARE=30; // how far the square of the gates reaches from its middle, in cells
+// The square of the gates and the ring of the island's owner lie on one island far out in the northern sea. A road leads to the beach across from it; only a boat goes over (deepSea).
+function landAll(s){
+  seed=s^0x5c21a7;decor=[];seedSpots=[];portals=[];arena=null;starOre=[];places=[];cells.fill(24,0,N);cells.fill(4,N,N*3);
+  const mid=W/2,len=(x,z)=>Math.sqrt(x*x+z*z),low=(R0,k,a)=>{const G=8,n=W/G+2,o=new Float32Array(n*n);for(let z=0;z<n;z++)for(let x=0;x<n;x++)o[x+z*n]=(fbm(x*G/R0,z*G/R0,k)-.5)*a;return(x,z)=>{const p=x>>3,q=z>>3,u=(x&7)/8,v=(z&7)/8,i=p+q*n;return(o[i]*(1-u)+o[i+1]*u)*(1-v)+(o[i+n]*(1-u)+o[i+n+1]*u)*v}};
+  const big=low(150,401,.5),small=low(46,411,.16);
+  // the start lies near the middle of the map, the gates a short walk north of it, a rocky hill with caves at its side
+  const hx=mid+Math.round((hash(1,2,420)-.5)*80),hz=mid+70+Math.round((hash(2,2,420)-.5)*40);
+  const ix=clamp(hx+Math.round((hash(3,4,420)-.5)*300),240,W-240),gx=ix-46,ax=ix+50,gz=112,side=hash(5,6,420)<.5?-1:1,rx=hx+side*92,rz=hz-30,PH=SEA+5,far=(x,z,a,b)=>len((x-a)*SX,(z-b)*SZ),shore=x=>318+(n2(x/64,3.5,440)-.5)*56+(n2(x/17,9.5,441)-.5)*12;
+  // l: above 0 is land. Land everywhere, except for round lakes that nobody has to cross
+  const lakes=[[hx+Math.round((hash(4,4,420)-.5)*30),hz+52,22]];for(let k=0;k<60&&lakes.length<20;k++){const r=20+hash(k,3,412)*34,x=90+hash(k,1,412)*(W-180),z=90+hash(k,2,412)*(D-180);if(z<430||len(x-hx,z-hz+50)<190+r||lakes.some(q=>len(q[0]-x,q[1]-z)<q[2]+r+70))continue;lakes.push([x,z,r])}
+  const l=(x,z)=>{let v=3;for(const q of lakes){const dx=x-q[0],dz=z-q[1];if(dx>70||dx<-70||dz>70||dz<-70)continue;v=Math.min(v,(len(dx,dz)/q[2]-1+big(x,z)*1.5+small(x,z)*2.2)*q[2]/5)}const c=shore(x)-z;if(c>-30)v=Math.min(v,Math.max(-c/9,(1-len((x-ix)/1.72,z-gz)/66+big(x,z)*.5+small(x,z))*8));return v},rim=(x,z)=>z<380?clamp((44+small(x,z)*190-Math.min(x,W-1-x))/34)*clamp((z-shore(x)-8)/40):clamp((44+small(x,z)*190-Math.min(x,z,W-1-x,D-1-z))/34);
+  const flat=(x,z)=>Math.max(1-clamp((far(x,z,hx,hz)-9)/16),1-clamp((far(x,z,gx,gz)-36)/18),1-clamp((far(x,z,ax,gz)-24)/14),x>gx&&x<ax?1-clamp((Math.abs(z-gz)*SZ-5)/10):0,1-clamp((len((x-gx)*SX,Math.max(0,Math.abs(z-gz-26)-22)*SZ)-10)/14));
+  const no=(x,z,m)=>far(x,z,hx,hz)<5+m||far(x,z,ax,gz)<23+m||x>gx&&x<ax&&Math.abs(z-gz)<5+m||far(x,z,gx,gz)<36+m||Math.abs(x-gx)<7+m&&z>gz&&z<gz+48+m||far(x,z,hx+9,hz-8)<4+m;
+  const solo={l,no,
+    k:(x,z,k)=>z<250?0:far(x,z,rx,rz)<46||rim(x,z)>.15?5:far(x,z,hx,hz-50)+big(x,z)*60<150?(k===1?1:0):k,
+    h(x,z,h,l){if(l<=0)return h;const c=rim(x,z);if(c>0)h=mix(h,33+n2(x/9,z/9,430)*8,sm(c)); // high mountains close the end of the map
+      const r=clamp(1-far(x,z,rx,rz)/46);if(r>0)h+=Math.min(r*1.7,1)*17*clamp(.3+n2(x/10,z/10,431));const f=flat(x,z);if(f>0)h=mix(h,PH,sm(f));const e=z-shore(x),b=Math.min(1-clamp((Math.abs(x-ix)*SX-13)/18),1-clamp((e-30)/18));return b>0&&z>200?mix(h,SEA+1.2+clamp(e/12)*2,sm(b)):h},
+    // whatever is not joined to the start goes under water, so there are no islands
+    one(hs,t1,t2,t3){const on=new Uint8Array(N),q=new Int32Array(N);let n=2;on[q[0]=hx+hz*W]=on[q[1]=gx+gz*W]=1;while(n){const i=q[--n];for(const j of[i-1,i+1,i-W,i+W])if(!on[j]&&hs[j]>SEA){on[j]=1;q[n++]=j}}for(let i=0;i<N;i++)if(!on[i]&&hs[i]>SEA-1){hs[i]=SEA-1;t1[i]=t2[i]=4;t3[i]=3}},
+    caves(hs){for(let z=8;z<D-8;z++)for(let x=8;x<W-8;x++){const h=hs[x+z*W];if(h<SEA+8||no(x,z,4))continue;for(let y=SEA+2;y<h;y++){if(Math.abs(n3(x/9,y/6,z/9,400)-.5)<.07&&Math.abs(n3(x/9,y/6,z/9,700)-.5)<.085){const o=nb(z,x%6),a=hs[x+o[0]+(z+o[1])*W];if(y<h-1||a<h-1)cells[at(x,y,z)]=0}}}}};
+  places=wildLand({W,OFF:W,IN:0,cells,biomeOf,starOre,solo}).places;
+  spawn=[cx(hx,hz),groundOf(hx+hz*W)*H,cz(hz)];
+  // old shelter with a lantern
+  {const kx=hx+9,kz=hz-8,kh=groundOf(kx+kz*W);disc(kx,kz,3,(a,b,d)=>{for(let y=kh;y<kh+8;y++)cells[at(a,y,b)]=0;for(let y=kh-3;y<kh;y++)cells[at(a,y,b)]=y===kh-1?(d===3?3:13):3});let k=0;disc(kx,kz,2,(a,b,d)=>{if(d===2){if(k%2===0)for(let y=0;y<4;y++)cells[at(a,kh+y,b)]=13;k++}cells[at(a,kh+4,b)]=14;if(d<2)cells[at(a,kh+5,b)]=14});cells[at(kx,kh+3,kz)]=12;cells[at(kx,kh+6,kz)]=8}
+  // the light seeds: on the highest spot near eleven points that wind away from the start
+  {const turn=hash(7,7,421)*6.283;for(let k=0;k<11;k++)for(let t=0;t<40;t++){const a=turn+k*2.399963+t*.37,r=52+k*30+(t>20?-20:0),x=Math.round(hx+Math.cos(a)*r),z=Math.round(hz-40+Math.sin(a)*r);if(x<40||z<40||x>W-40||z>D-40||no(x,z,12)||seedSpots.some(p=>far(x,z,...toCell(p[0],p[2]))<40))continue;let bh=0,b0=0,b1=0;disc(x,z,9,(a,b)=>{const g=groundOf(a+b*W),i=a+b*W;if(g>bh&&!cells[i+g*N]&&!cells[i+(g+1)*N]){bh=g;b0=a;b1=b}});if(bh<SEA+3||places.some(p=>hexDist(p[0],p[1],b0,b1)<14))continue;seedSpots.push([cx(b0,b1),bh*H+.8,cz(b1)]);break}}
+  // eight small squares far round the start, in the different lands, and one road that joins them all with the gates
+  const gate={x:gx,z:gz+SQUARE+6,h:PH,main:1},sites=[gate];
+  {let z=400;const x=ix;while(z>200&&groundOf(x+z*W)>SEA+1)z--;sites[0]={x,z:z+24,h:SEA+3};seaBeach=[cx(x,z+4),0,cz(z+4)]} // the small square by the beach, straight across from the island
+  for(let k=1;k<9;k++){let best=null,bv=1e9;for(let t=0;t<70;t++){const a=1.5708+(k-.5)*.7854+(hash(k,t,441)-.5)*.5,r=.52+hash(k,t,442)*.3,x=Math.round(mid+Math.cos(a)*r*W*.44),z=Math.round(mid+Math.sin(a)*r*D*.44);if(no(x,z,40)||z<400||len(x-sites[0].x,z-sites[0].z)<90||x<60||z<60||x>W-60||z>D-60)continue;let lo=99,hi=0;for(let b=-18;b<19;b+=6)for(let e=-18;e<19;e+=6){const g=groundOf(x+e+(z+b)*W);lo=Math.min(lo,g);hi=Math.max(hi,g)}
+      const v=(hi-lo)*3+(lo<=SEA+1?300:0)+(hi>25?25:0)+(places.some(p=>hexDist(p[0],p[1],x,z)<42)?60:0)+(seedSpots.some(p=>far(x,z,...toCell(p[0],p[2]))<26)?60:0);if(v<bv){bv=v;best={x,z}}}
+    if(best&&bv<200){best.h=clamp(groundOf(best.x+best.z*W),SEA+2,28);sites.push(best)}}
+  highways([],{sites,ban:[[hx+9,hz-8,9]]});
+  square(gx,gz,PH,gate);ownersRing(ax,gz,PH,gx+SQUARE);seed=s;lands();
+  seaBeach[1]=groundOf(ix+Math.round(seaBeach[2]/SZ)*W)*H+.1;
+  deepSea=(px,pz)=>{const[a,b]=toCell(px,pz);return b<shore(a)-15&&len((a-ix)/1.72,b-gz)>66*1.36};
+}
+// The ring where the owner of the island waits, and a way to it from the square
+function ownersRing(X,Z,h,x0){
+  const pave=(a,b,c)=>{for(let y=h;y<Math.min(HT,h+20);y++)cells[at(a,y,b)]=0;for(let y=h-4;y<h-1;y++)if(!cells[at(a,y,b)])cells[at(a,y,b)]=3;cells[at(a,h-1,b)]=c};
+  for(let a=x0;a<X-16;a++)for(let b=-2;b<3;b++)pave(a,Z+b,b===0?14:13);
+  disc(X,Z,19,(a,b,d)=>pave(a,b,d>17?10:d%6===5?15:d===0?28:25));
+  for(let k=0;k<12;k++){if(k===6)continue;const a=k*Math.PI/6,x=X+Math.round(Math.cos(a)*16.5),z=Z+Math.round(Math.sin(a)*19);for(let y=0;y<5;y++)cells[at(x,h+y,z)]=10;cells[at(x,h+5,z)]=12}
+  arena={x:cx(X,Z),y:h*H,z:cz(Z),r:16.6,kind:'owner'};
+}
+// The square of the gates: nine gates in a half circle that opens to the south, the first one on the right
+function square(X,Z,h,door){
+  const pave=(a,b,c)=>{for(let y=h;y<Math.min(HT,h+20);y++)cells[at(a,y,b)]=0;for(let y=h-4;y<h-1;y++)if(!cells[at(a,y,b)])cells[at(a,y,b)]=3;cells[at(a,h-1,b)]=c},post=(a,b,t,c)=>{for(let y=0;y<t;y++)cells[at(a,h+y,b)]=c;cells[at(a,h+t,b)]=12};
+  disc(X,Z,SQUARE,(a,b,d)=>pave(a,b,d===SQUARE||d===5?14:d%8===0?28:13));
+  for(let b=Z+6;b<=door.z+6;b++)for(let a=-3;a<4;a++)if(b>Z+SQUARE-1||a>-3&&a<3)pave(X+a,b,a===0&&b%7<3?LINE:ROAD);
+  for(const a of[-5,5])for(const b of[12,20,28])post(X+a,Z+b,3,14);
+  disc(X,Z,2,(a,b,d)=>{for(let y=0;y<(d===2?1:d?3:8);y++)cells[at(a,h+y,b)]=d===2?28:13});cells[at(X,h+8,Z)]=12;
+  [1,2,3,4,5,6,7,8,10].forEach((to,k)=>{const a=k*Math.PI/8,x=X+Math.round(Math.cos(a)*25),z=Z+4-Math.round(Math.sin(a)*25),[A,F]=GATEWAY[to];
+    disc(x,z,3,(p,q,d)=>{cells[at(p,h-1,q)]=d===3?A:F});for(const e of[-2,2])for(let y=0;y<4;y++)cells[at(x+e,h+y,z)]=A;for(let i=-2;i<3;i++)cells[at(x+i,h+4,z)]=A;cells[at(x,h+5,z)]=A;portals.push({x:cx(x,z),y:h*H,z:cz(z),to})});
+  for(let k=0;k<8;k++){const a=(k+.5)*Math.PI/8,x=X+Math.round(Math.cos(a)*25),z=Z+4-Math.round(Math.sin(a)*25);post(x,z,2,13)}
 }
 
 // ---------- Space (a mod): a grey land of craters under a black sky ----------

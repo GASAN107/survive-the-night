@@ -2,6 +2,7 @@ Ground and wall pictures, rocks, plants, furniture, sky clouds: Poly Haven, CC0 
 Tools and castle door: Poly Haven, CC0 (polyhaven.com)
 Creatures, robot and player: vinish.dev, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Files made smaller, sizes changed.
   "Ankylosaurus" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+  "Rowboat" by vinish.dev (https://models.vinish.dev/boats/rowboat.glb), CC BY 4.0
   "Baby Dragon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
   "Bay Horse" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
   "Bone Colossus" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
