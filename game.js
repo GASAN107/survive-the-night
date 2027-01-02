@@ -1651,8 +1651,9 @@ function boatOff(force){
     if(!best&&deepSea(P.x,P.z)){log('الماء عميق هنا. اقترب من الشاطئ، ثم انزل.');return}}
   letGo();fixNag();if(best)P.set(...best);vel.set(0,0,0);peak=P.y;if(!force){puff(500,.15,.15);if(!S.done.boat3){S.done.boat3=1;log('رجع القارب إلى حقيبتك.')}save()}ui=1}
 // The deep sea round the far island: only a boat gets over it. Swimmers, riders, cars, dragons, wings, ice roads and bridges turn back.
-let seaP=null;function seaGuard(){
+let seaP=null,boatPre=0;function seaGuard(){
   if(S&&!S.w&&!openLand&&!guest()&&!S.done.mpTip){S.done.mpTip=1;log('جديد: أرض واحدة كبيرة، وجزيرة بعيدة تصلها بالقارب! اصنع عالمًا جديدًا من «عوالمي» لتراها.')}
+  if(!boatPre&&S&&S.bag.boat&&REAL.on&&REAL.boat){boatPre=1;REAL.boat()}
   if(!S||S.w||openLand!==2){seaP=null;return}if(!deepSea(P.x,P.z)){seaP=[P.x,P.z];if(P.z<ISLEZ&&!S.done.isle){S.done.isle=1;log('وصلت إلى الجزيرة البعيدة! هنا كل البوابات.')}return}
   if(boatOn()||boost>0)return;if(seaP&&Math.hypot(P.x-seaP[0],P.z-seaP[1])<14){P.x=seaP[0];P.z=seaP[1]}else{P.set(...seaBeach);vel.y=0;peak=P.y}
   vel.x*=-.5;vel.z*=-.5;pull=null;hint(ride||fly||glide?'الريح قوية فوق البحر! تصل إلى الجزيرة بالقارب فقط.':'البحر عميق وتياره قوي! تصل إلى الجزيرة بالقارب فقط.')}
@@ -1662,9 +1663,13 @@ let boatG=null;function boatMesh(){
     o.quad('#b87742',[-.5,.68,1.9],[.5,.68,1.9],[.3,.06,1.9],[-.3,.06,1.9]);o.beam('#fff4e6',[-.5,.7,1.9],[.5,.7,1.9],.09,.07);o.part('b','#e2a566',0,.42,.35,1.3,.07,.34);o.part('b','#e2a566',0,.42,1.35,1.1,.07,.34);o.part('b','#8e5a30',0,.5,-1.95,.2,.98,.16);o.part('b','#17a398',0,1.04,-1.95,.22,.16,.18);
     const r=pile();r.beam('#e2a566',[-.5,0,0],[1.5,0,0],.06);r.part('b','#fff4e6',1.72,0,0,.5,.05,.2);boatG=[o.geo(),r.geo()]}
   const g=new THREE.Group(),h=new THREE.Mesh(boatG[0],carM),oars=[];h.castShadow=true;g.add(h);for(const s of[-1,1]){const q=new THREE.Mesh(boatG[1],carM);q.position.set(s*.72,.72,-.1);q.castShadow=true;g.add(q);oars.push(q)}return{g,oars}}
-function boatRig(m,d){const F=REAL.on&&REAL.boat?REAL.boat():null,key=F?'boatR':'boat';
-  if(m.whT!==key){if(m.wh)m.fur.remove(m.wh);m.whT=key;m.whs=m.drG=null;const g=m.wh=new THREE.Group();if(F){g.add(F);m.oars=[1,-1].map(s=>F.getObjectByName(s>0?'Oar_L':'Oar_R')).filter(Boolean);F.rotation.y=Math.PI}else{const q=boatMesh();g.add(q.g);m.oars=q.oars}m.oarR=m.oars.map(o=>o.quaternion.clone());m.fur.add(g)}
-  m.row=(m.row||0)+(d>0&&d<3?d*1.25:0);const i=m.fur.morphTargetInfluences;i[0]=i[1]=0;m.fur.position.y=.03+Math.sin(clock*1.7)*.025;m.fur.rotation.z=Math.sin(clock*1.3)*.02;
+function boatRig(m,d){const real=REAL.on&&REAL.boat,key=real?'boatR':'boat';if(m.whT!==key){const F=real?REAL.boat():null;if(real&&!F){if(m.wh)m.wh.visible=false;m.fur.morphTargetInfluences[0]=m.fur.morphTargetInfluences[1]=0;return}boatSet(m,F,key)}boatRow(m,d)}
+function boatSet(m,F,key){
+  if(m.wh)m.fur.remove(m.wh);m.whT=key;m.whs=m.drG=null;const g=m.wh=new THREE.Group();if(F){g.add(F);m.oars=[1,-1].map(s=>F.getObjectByName(s>0?'Oar_L':'Oar_R')).filter(Boolean);F.rotation.y=Math.PI}else{const q=boatMesh();g.add(q.g);m.oars=q.oars}
+  // an unseen lid just above the floor: the sea is drawn after it, so no water shows inside the boat
+  const lid=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({colorWrite:false}));lid.rotation.x=-Math.PI/2;lid.scale.set(F?.64:.66,F?1.55:1.7,1);lid.position.y=F?.46:.5;lid.renderOrder=9;g.add(lid);m.fur.add(g)}
+function boatRow(m,d){
+  m.row=(m.row||0)+(d>0&&d<3?d*1.25:0);const i=m.fur.morphTargetInfluences;i[0]=i[1]=0;m.fur.position.y=(m.whT==='boatR'?.24:.03)+Math.sin(clock*1.7)*.025;m.fur.rotation.z=Math.sin(clock*1.3)*.02;
   m.oars.forEach((o,k)=>{const s=k?1:-1,real=m.whT==='boatR';o.quaternion.setFromEuler(new THREE.Euler(0,real?s*-Math.sin(m.row)*.45:(k?0:Math.PI)+s*Math.sin(m.row)*.45,(real?k?1:-1:-1)*(.2-Math.cos(m.row)*.16)))})}
 const OWN=44,idOf=t=>t===OWN?MYCAR.cur:CARS[t]?.car9||'';MYCAR.use({srgb:()=>REAL.on,adapt:REAL.adapt});for(const q of CARS)if(q?.car9)MYCAR.ship[q.car9]=q.car9;
 const GRP={n:'سيارات حقيقية',o:'سيارات خاصة',s:'رياضية',c:'كل يوم',j:'جبال ورمال',k:'كلاسيكية',w:'سيارات العمل'};
