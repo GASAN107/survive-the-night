@@ -105,3 +105,16 @@ Cars, guns, bombs, armour and small things (Sketchfab, copies from the Objaverse
 "Spyglass" by Ozhogi, CC BY 4.0, https://sketchfab.com/3d-models/spyglass-286a52802a0e4a9e89a5de34eec86851 (made smaller, recoloured)
 
 fire.webp: fire and smoke, made for this game with our own small fluid simulation.
+
+Pirates, deep sea, race and hide and seek:
+"Royal Navy Shipboy" by JanPohl, CC BY 4.0, https://sketchfab.com/3d-models/5dacf3bcbf354273a5d2848cddc42b3c (made smaller, recoloured, moves of "Leather Warrior" by vinish.dev, CC BY 4.0, added)
+"Filibuster" by dani1945cska, CC BY 4.0, https://sketchfab.com/3d-models/69b079e7f79e4c52b52c77c87e81eec6 (made smaller, recoloured, moves of "Leather Warrior" by vinish.dev, CC BY 4.0, added)
+"Kraken v2" by lawtrigg, CC BY 4.0, https://sketchfab.com/3d-models/4691fa1b881b4d43936b706f18dba169 (made smaller, recoloured)
+"Great White Shark" by Mehrus, CC BY 4.0, https://sketchfab.com/3d-models/e4f107a6d87b424fb165aba9a53d0665 (made smaller, recoloured)
+"Jellyfish_003" by n-, CC BY 4.0, https://sketchfab.com/3d-models/7ef761c3eb2143b6a7178ddfb97e9e88 (made smaller, recoloured)
+"Angler Fish Creature (Pamuya)" by rayro, CC BY 4.0, https://sketchfab.com/3d-models/906c853620194693a85f5e3df3f3dbb1 (made smaller, recoloured)
+"Yellow Submarine" by LandonWright, CC BY 4.0, https://sketchfab.com/3d-models/0dcb53b8f0734509a83a51e672d27dc4 (made smaller, recoloured)
+"Trident" by shooter24994, CC BY 4.0, https://sketchfab.com/3d-models/603aa96860c148ba996f3937cd7463ec (made smaller, recoloured)
+"Trophy Cup 001" by ngohongminh1985, CC BY 4.0, https://sketchfab.com/3d-models/6837514b47324792bcfd9b970f8a7853 (made smaller, recoloured)
+"Treasure Map" by yisus35, CC BY 4.0, https://sketchfab.com/3d-models/afc17387276649d98f058caea9c56b01 (made smaller, recoloured)
+Ships and treasure chest: "Dutch Ship Medium", "Dutch Ship Large 01", "Treasure Chest" by James Ray Cock, Rico Cilliers and Nicolo Zubbini, Poly Haven, CC0 (polyhaven.com)

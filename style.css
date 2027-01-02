@@ -171,3 +171,11 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 /* up to 20 hearts: two rows */
 #hp{max-width:254px}#hp:has(>:nth-child(11)){flex-wrap:wrap}@media(max-width:700px){#hp{flex-wrap:wrap}}@media(max-width:760px),(max-height:520px){#hp{max-width:184px}}@media(max-width:700px){#hp{max-width:164px}}
 #voxp{z-index:3}.voxc{font-size:14px}#voxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:12px}.vox{background:#ffe3c2;border-radius:18px;padding:14px;display:grid;gap:8px;align-content:start;justify-items:start}.vox>b{font-size:20px}.vox p{margin:0}#voxl{padding-bottom:8px}.vox .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}.vox .pick button{grid-column:span 2;padding:6px 4px}.vox .pick button:nth-child(n+4){grid-column:span 3}.vox button{background:#fff4e6;font-size:15px;padding:6px 12px}.vox [aria-pressed=true]{background:var(--jade);color:#06231f}
+/* the four newer mods: the line at the top, the big countdown, the closed eyes */
+#md{position:absolute;top:60px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;max-width:min(88vw,620px);padding:6px 15px;border-radius:15px;background:#2b1640c9;color:#fff;font-weight:700;font-size:16px;line-height:1.35;text-align:center;pointer-events:none}
+#md[hidden],#mdc[hidden],#mdd[hidden]{display:none}
+#md i{flex:none;width:22px;height:22px;background:#ffc93c;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+#mdc{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,17vmin,150px);font-weight:800;color:#ffc93c;-webkit-text-stroke:10px #2b1640;paint-order:stroke fill;pointer-events:none}
+#mdd{position:absolute;inset:0;display:grid;justify-items:center;align-items:start;padding-top:24vh;background:#1c0f2e;color:#fff;font-weight:700;font-size:clamp(19px,3.4vmin,30px);text-align:center;pointer-events:none}
+@media (max-height:480px){#md{top:42px;font-size:13px;padding:4px 11px;max-width:60vw}}
+#hud:has(#md:not([hidden])) #task{display:none}

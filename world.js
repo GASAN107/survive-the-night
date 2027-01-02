@@ -225,7 +225,7 @@ const biomeOf=new Uint8Array(N),BIO=['المروج','الغابة الكبيرة
 let openLand=0;
 function generate(s,wd=0,kp=[],mp=0){
   cells.fill(0);biomeOf.fill(0);roadLog=null;openLand=!wd&&mp===2?2:0;if(openLand)return landAll(s);
-  if(wd===SPACE)return moon(s);
+  if(wd===SPACE)return moon(s);if(wd>=SEAS&&wd<=TRACK)return modeWorld(s,wd);
   if(wd!==3){cells.fill(24,0,N);cells.fill(4,N,N*3)}
   const g=wd?MID(s,wd):OLD(s),o0=(W-g.W)/2,mx=o0*SX,mz=o0*SZ,mv=p=>[p[0]+mx,p[1],p[2]+mz];
   for(let y=0;y<HT;y++)for(let z=0;z<g.W;z++){const a=z*g.W+y*g.N;cells.set(g.cells.subarray(a,a+g.W),at(o0,y,z+o0))}
@@ -475,6 +475,81 @@ function moon(s){
     lay(18,20000,6);lay(30,12000,5);lay(31,9000,5);lay(32,260,2);
     for(let n=0;n<900*k;n++){const x=o+8+(rn()*(w-16)|0),z=o+8+(rn()*(w-16)|0),t=2+rn()*6;if(Math.hypot(x-W/2,z-W/2)<16||inn(x,z))continue;disc(x,z,1,(a,b,d)=>{for(let y=Math.min(hs[a+b*W],hs[x+z*W]);y<hs[x+z*W]+t-(d?2+hash(a-OO,b-OO,6)*2:0)&&y<HT;y++)cells[at(a,y,b)]=n%3?27:26})}}
   spawn=[cx(W/2,W/2),20*H,cz(W/2)];seed=s;lands();
+}
+
+// ---------- Worlds of the newer mods: the pirate sea, the deep sea, the race island ----------
+const SEAS=11,DEEP=12,TRACK=13;let modeInfo={};
+// the race road, in metres round the middle of the map
+const RACE={n:3,half:5.4,x:SX*(W/2),z:SZ*(D/2),r:a=>112+16*Math.sin(2*a+1)+10*Math.sin(3*a+.6)+6*Math.sin(5*a+2),d:a=>32*Math.cos(2*a+1)+30*Math.cos(3*a+.6)+30*Math.cos(5*a+2),
+  at(a,lat=0){const r=RACE.r(a),[tx,tz]=RACE.dir(a);return[RACE.x+Math.cos(a)*r+tz*lat,RACE.z+Math.sin(a)*r-tx*lat]},
+  dir(a){const r=RACE.r(a),d=RACE.d(a),x=d*Math.cos(a)-r*Math.sin(a),z=d*Math.sin(a)+r*Math.cos(a),l=Math.hypot(x,z);return[x/l,z/l]},
+  off(x,z){const a=Math.atan2(z-RACE.z,x-RACE.x),r=RACE.r(a);return(Math.hypot(x-RACE.x,z-RACE.z)-r)/Math.hypot(1,RACE.d(a)/r)}};
+function modeWorld(s,wd){
+  seed=s^(wd*0x51ed3);cells.fill(24,0,N);decor=[];seedSpots=[];portals=[];arena=null;starOre=[];places=[];modeInfo={};
+  const M=W/2,hs=new Uint8Array(N),top=new Uint8Array(N),set=(x,y,z,c)=>{if(y>0&&y<HT&&x>1&&z>1&&x<W-2&&z<D-2)cells[at(x,y,z)]=c},
+   tree=(x,z,c,n=5)=>{const y=hs[x+z*W];for(let i=0;i<n;i++)set(x,y+i,z,5);for(const[dy,r]of[[n-2,2],[n-1,2],[n,1],[n+1,0]])disc(x,z,r,(a,b,d)=>{if((d<r||hash(a,b,dy)<.75)&&!get(a,y+dy,b))set(a,y+dy,b,c)})},
+   post=(x,z,n,c,t)=>{const y=hs[x+z*W];for(let i=0;i<n;i++)set(x,y+i,z,c);set(x,y+n,z,t)},
+   // rough land: k seed, pk how high the hills are
+   isle=(X,Z,R0,k,pk,o={})=>{const e=Math.ceil(R0*1.5)+4;for(let b=Math.max(3,Z-e);b<Math.min(D-3,Z+e);b++)for(let a=Math.max(3,X-e);a<Math.min(W-3,X+e);a++){const d0=Math.hypot(a-X,(b-Z)*.87),f=1-d0/R0+(fbm(a/9,b/9,k)-.5)*.6;let h=f>0?SEA+1+Math.min(1.6,f*7)+(fbm(a/12,b/12,k+3)*pk+2)*clamp(f*2.4-.35):SEA-1+Math.max(-6,f*16);
+      if(o.flat&&d0<o.flat+5)h=mix(o.h,h,sm(clamp((d0-o.flat)/5)));const i=a+b*W,v=clamp(Math.round(h),3,40);if(v>hs[i]){hs[i]=v;top[i]=v>SEA+2&&!(o.sand&&d0<o.flat)?1:4}}},
+   fill=()=>{for(let y=1;y<42;y++){const o=y*N;for(let i=0;i<N;i++){const h=hs[i];if(y<h){const t=top[i];cells[o+i]=y===h-1?t:y>=h-3?t===1?2:t===4?4:3:3}}}};
+  const q0=i=>hash(i,7,515);
+  if(wd===SEAS){
+    hs.fill(4);top.fill(4);
+    isle(M,M,19,11,3,{flat:8,h:SEA+2});const xs=[],fa=q0(1)*6.283,fx=Math.round(M+Math.cos(fa)*235),fz=Math.round(M+Math.sin(fa)*250);
+    for(let i=0;i<5;i++){const a=fa+.75+i*1.02+(q0(i+10)-.5)*.3,d=115+i%3*38+q0(i+20)*22,X=Math.round(M+Math.cos(a)*d),Z=Math.round(M+Math.sin(a)*d*1.1);isle(X,Z,17+Math.round(q0(i+30)*9),100+i*9,i%2?9:4,{flat:4,h:SEA+2+(i%3),sand:1});xs.push([X,Z,SEA+2+(i%3)])}
+    isle(fx,fz,34,300,2,{flat:20,h:SEA+3,sand:1});
+    for(let i=0;i<34;i++){const a=q0(i+50)*6.283,d=70+q0(i+90)*300,X=Math.round(M+Math.cos(a)*d),Z=Math.round(M+Math.sin(a)*d);if([...xs,[fx,fz]].every(q=>Math.hypot(q[0]-X,q[1]-Z)>48))isle(X,Z,3+Math.round(q0(i+130)*6),400+i*7,i%4?1:12)}
+    fill();
+    for(const[X,Z,n,ok]of[[M,M,9,8],...xs.map(q=>[q[0],q[1],12,6])])for(let i=0,t=0;i<60&&t<n;i++){const a=q0(i+X)*6.283,d=ok+2+q0(i+Z+7)*16,x=Math.round(X+Math.cos(a)*d),z=Math.round(Z+Math.sin(a)*d);if(hs[x+z*W]>SEA+1){tree(x,z,i%3?8:7,4+(i%3));t++}}
+    // the red cross over every treasure
+    modeInfo.x=xs;for(const[X,Z,h]of xs)for(const k of[1,2,4,5]){let x=X,z=Z;set(X,h-1,Z,15);for(let j=0;j<2;j++){const o=nb(z,k);x+=o[0];z+=o[1];set(x,h-1,z,15)}}
+    // a wooden pier on the home isle, and the gate back
+    modeInfo.home=[M,M];for(let z=M+6;z<M+34;z++)for(let x=M-1;x<=M+1;x++){for(let y=SEA+1;y<SEA+8;y++)set(x,y,z,0);set(x,SEA,z,6);if(z%7===0&&x!==M)for(let y=1;y<SEA;y++)set(x,y,z,5)}for(const z of[M+12,M+22,M+33])for(const x of[M-1,M+1]){set(x,SEA+1,z,6);if(x>M)set(x,SEA+2,z,12)}
+    const gz=M-5,h=SEA+2;for(const d of[-2,2])for(let y=0;y<4;y++)set(M+d,h+y,gz,5);for(let i=-2;i<3;i++)set(M+i,h+4,gz,6);set(M,h+5,gz,12);portals.push({x:cx(M,gz),y:h*H,z:cz(gz),to:0});
+    // the captain's fort: a wall with an open gate, towers and lamps
+    {const y0=SEA+3;disc(fx,fz,20,(a,b,d)=>{set(a,y0-1,b,d<15?6:3);for(let y=y0;y<y0+9;y++)set(a,y,b,0);if(d===19||d===18){const an=Math.atan2(b-fz,a-fx),g=Math.atan2(M-fz,M-fx),of=Math.abs(Math.atan2(Math.sin(an-g),Math.cos(an-g)));if(of<.22)return;for(let y=y0;y<y0+(d===19?4:2);y++)set(a,y,b,3);if(d===19&&(a+b)%2)set(a,y0+4,b,3)}});
+      for(let i=0;i<6;i++){const a=i*1.047+Math.atan2(M-fz,M-fx)+.52,x=Math.round(fx+Math.cos(a)*18.5),z=Math.round(fz+Math.sin(a)*20);disc(x,z,2,(p,q,d)=>{for(let y=y0-1;y<y0+(d<2?6:7);y++)set(p,y,q,d<2&&y===y0+5?6:10)});set(x,y0+6,z,12)}
+      arena={x:cx(fx,fz),y:y0*H,z:cz(fz),r:13,kind:'captain'};modeInfo.fort=[fx,fz]}
+    spawn=[cx(M,M+2),(SEA+2)*H,cz(M+2)];
+  }else if(wd===DEEP){
+    const ax=M,az=M-112;
+    for(let z=0;z<D;z++)for(let x=0;x<W;x++){const i=x+z*W,d=Math.hypot(x-M,(z-M)*.87),a=Math.hypot(x-ax,(z-az)*.87);let h=7+fbm(x/24,z/24,5)*7+Math.pow(clamp(n2(x/30,z/30,9)*2-1),1.5)*20;h=mix(7,h,sm(clamp((d-44)/26)));h=mix(6,h,sm(clamp((a-25)/9)));if(d>215)h+=(d-215)*.9;hs[i]=clamp(Math.round(h),4,44);top[i]=h>17?3:4}
+    fill();
+    const city=(x,z)=>Math.hypot(x-M,(z-M)*.87)<46,g0=7;
+    // the long street from the middle to the guardian
+    for(let z=az+18;z<M+40;z++)for(let x=M-4;x<=M+4;x++){const h=hs[x+z*W];set(x,h-1,z,Math.abs(x-M)>3?29:28)}
+    for(let z=az+24;z<M+40;z+=11)for(const x of[M-6,M+6]){const n=3+(hash(x,z,3)*4|0),h=hs[x+z*W];for(let y=0;y<n;y++)set(x,h+y,z,28);if(n>4)set(x,h+n,z,26)}
+    const homes=[];for(let i=0;i<160&&homes.length<20;i++){const x=Math.round(M+(q0(i+300)-.5)*84),z=Math.round(M+(q0(i+500)-.5)*92),w=3+(q0(i+700)*3|0);if(!city(x,z)||Math.abs(x-M)<w+6||homes.some(q=>Math.hypot(q[0]-x,q[1]-z)<w+q[2]+3))continue;homes.push([x,z,w]);
+      const k=homes.length,t=4+(q0(i+900)*6|0),c=[13,28,14,10][k%4];disc(x,z,w,(a,b,d)=>{set(a,g0-1,b,28);if(d<w)return;const an=Math.atan2(b-z,a-x);for(let y=0;y<t;y++)if(hash(a*3,b*3,y+k)>.1+y*.055&&!(y<3&&Math.abs(an-(x<M?0:3.1))<.5)&&!(y===2&&(a+b)%3===0))set(a,g0+y,b,c)});
+      if(k%3===0)for(let r=w;r>=0;r--)disc(x,z,r,(a,b,d)=>{if(d===r&&hash(a,b,k)>.16)set(a,g0+t+Math.round(Math.sqrt(Math.max(0,w*w-r*r))*.9),b,11)});else if(k%3===1)disc(x,z,w,(a,b)=>{if(hash(a,b,k+2)>.4)set(a,g0+t,b,c)});set(x,g0,z,k%2?12:26)}
+    // the great dome in the middle of the city
+    disc(M,M+18,9,(a,b,d)=>{set(a,g0-1,b,(d&1)?14:28);if(d===9&&(a+b)%3)for(let y=0;y<4;y++)set(a,g0+y,b,28);const y=Math.round(Math.sqrt(81-d*d)*.8);if(d>2&&hash(a,b,77)>.2)set(a,g0+4+y,b,11)});
+    // corals and seaweed
+    for(let i=0;i<2600;i++){const a=q0(i+2000)*6.283,d=Math.sqrt(q0(i+5000))*205,x=Math.round(M+Math.cos(a)*d),z=Math.round(M+Math.sin(a)*d),p=x+z*W,h=hs[p];if(Math.abs(x-M)<9&&z<M+42||Math.hypot(x-ax,z-az)<28||get(x,h,z)||h>30)continue;
+      if(i%3===0){const c=[7,8,9,26][i%4];for(let y=0;y<1+i%4;y++)set(x,h+y,z,c);if(i%2)for(const k of[0,2,4]){const o=nb(z,k);set(x+o[0],h+1+i%2,z+o[1],c)}}else if(i%3===1)for(let y=0;y<2+i%7;y++)set(x,h+y,z,20);else if(i%5===0)disc(x,z,1+(i%2),(a2,b2,d2)=>{for(let y=0;y<2-d2+(i%3);y++)set(a2,h+y,b2,i%4?3:29)})}
+    // eight pearls of light
+    modeInfo.p=[];for(let i=0;i<8;i++){const a=i*.785+.3,d=i%2?30+q0(i+40)*12:78+q0(i+60)*60;let x=Math.round(M+Math.cos(a)*d),z=Math.round(M+Math.sin(a)*d*1.1);let t=HT-2;while(t>1&&!get(x,t-1,z))t--;modeInfo.p.push([cx(x,z),Math.min(t*H+1.2,27),cz(z)])}
+    disc(ax,az,22,(a,b,d)=>{set(a,5,b,d%5===0?29:d<4?26:28);if(d===21&&(a+b)%4===0)for(let y=6;y<11+(a%4);y++)set(a,y,b,28)});
+    arena={x:cx(ax,az),y:6*H,z:cz(az),r:19,kind:'squid'};spawn=[cx(M,M+34),13,cz(M+34)];
+  }else{
+    for(let z=0;z<D;z++)for(let x=0;x<W;x++){const i=x+z*W,X=cx(x,z),Z=cz(z),d=Math.hypot(X-RACE.x,Z-RACE.z);if(d>210){hs[i]=3;top[i]=4;continue}
+      const a=Math.atan2(Z-RACE.z,X-RACE.x),rr=RACE.r(a),of=RACE.off(X,Z),ao=Math.abs(of),e=(rr+34+10*(fbm(x/11,z/11,3)-.5)-d)/8,rh=SEA+4+Math.round(1.6+1.6*Math.sin(a*2+.8));
+      let h=e>0?SEA+1+Math.min(2,e*2)+fbm(x/16,z/16,21)*3*clamp(e-.6)+(of<-14?Math.pow(clamp((-of-14)/50),.8)*fbm(x/20,z/20,31)*20:0):SEA-1+Math.max(-6,e*3);h=mix(rh,h,sm(clamp((ao-8)/9)));hs[i]=clamp(Math.round(h),3,36);top[i]=ao<16||h>SEA+2?1:4}
+    fill();
+    for(let z=560;z<976;z++)for(let x=560;x<976;x++){const X=cx(x,z),Z=cz(z),of=RACE.off(X,Z),ao=Math.abs(of);if(ao>7)continue;const a=Math.atan2(Z-RACE.z,X-RACE.x),i=x+z*W,h=hs[i]-1,s=a*RACE.r(a);let c=ao<RACE.half?29:ao<6.5?((s/2.6|0)&1)?15:13:0;
+      if(c===29&&Math.abs(s)<1.9)c=((Math.floor(of/1.3)+Math.floor(s/1.3))&1)?28:29;else if(c===29&&ao<.55&&((s/3|0)&1))c=28;
+      // glowing pads push the car
+      if(c===29)for(const p of[.9,2.1,-2.5,-1.1])if(Math.abs(a-p)*RACE.r(a)<2.4&&Math.abs(of-(p>0?2.2:-2.2))<1.9)c=26;if(c)set(x,h,z,c)}
+    for(const l of[-7.4,7.4]){const[X,Z]=RACE.at(0,l),[x,z]=toCell(X,Z);for(let y=0;y<7;y++)set(x,hs[x+z*W]+y,z,15);set(x,hs[x+z*W]+7,z,12)}
+    {const[A,B2]=[RACE.at(0,-7.4),RACE.at(0,7.4)],h=hs[toCell(...RACE.at(0))[0]+toCell(...RACE.at(0))[1]*W]+6;for(let i=0;i<=40;i++){const[x,z]=toCell(mix(A[0],B2[0],i/40),mix(A[1],B2[1],i/40));set(x,h,z,(i/3|0)&1?13:15);set(x,h+1,z,(i/3|0)&1?15:13)}}
+    for(let i=0;i<46;i++){const a=i/46*6.283,l=(i&1?1:-1)*8.2,[X,Z]=RACE.at(a,l),[x,z]=toCell(X,Z);post(x,z,3,10,12)}
+    for(let i=0,t=0;i<900&&t<230;i++){const a=q0(i+60)*6.283,d=q0(i+1700)*140,X=RACE.x+Math.cos(a)*d,Z=RACE.z+Math.sin(a)*d,[x,z]=toCell(X,Z);if(Math.abs(RACE.off(X,Z))<12||hs[x+z*W]<SEA+3)continue;tree(x,z,7+i%3,4+i%3);t++}
+    for(let i=0;i<700;i++){const a=q0(i+80)*6.283,d=q0(i+2700)*140,X=RACE.x+Math.cos(a)*d,Z=RACE.z+Math.sin(a)*d,[x,z]=toCell(X,Z),h=hs[x+z*W];if(Math.abs(RACE.off(X,Z))>8.5&&get(x,h-1,z)===1&&!get(x,h,z))decor.push([x,h,z,i%3?0:1])}
+    const[X,Z]=RACE.at(-.06,10),[x,z]=toCell(X,Z);spawn=[cx(x,z),hs[x+z*W]*H,cz(z)];
+    {const[X,Z]=RACE.at(-.16,13),[x,z]=toCell(X,Z),h=hs[x+z*W];disc(x,z,3,(a,b)=>{for(let y=Math.min(h,hs[a+b*W]);y<h;y++)set(a,y,b,28);for(let y=h;y<h+9;y++)set(a,y,b,0);set(a,h-1,b,28)});for(const d of[-2,2])for(let y=0;y<4;y++)set(x+d,h+y,z,28);for(let i=-2;i<3;i++)set(x+i,h+4,z,28);set(x,h+5,z,12);portals.push({x:cx(x,z),y:h*H,z:cz(z),to:0})}
+  }
+  seed=s;lands();
 }
 function retop(i){let y=HT-1;while(y>0&&!cells[i+y*N])y--;tops[i]=y+1}
 function allTops(){tops.fill(1);for(let y=1;y<HT;y++){const o=y*N;for(let i=0;i<N;i++)if(cells[o+i])tops[i]=y+1}}
