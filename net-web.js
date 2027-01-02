@@ -54,6 +54,7 @@ async function hostLink(code,take){
   const meet=c=>{const w=wire(c,{data(o,w){
       if(o.t==='gone')w.end();else if(o.t==='who')rival(o,()=>w.now(card()));
       else if(o.t==='h'&&w.id===o.id&&c.slow)w.now({t:'you',h:me});
+      else if(o.t==='v'){if(w.id)api.onVoice?.(w,o)}
       else if(o.t==='h'&&!w.id&&/^g[a-z0-9]{9}$/.test(o.id)){if(!L.ws.has(o.id)&&L.ws.size>=MAX){w.now({t:'full'});setTimeout(w.end,600);return}const old=L.ws.get(o.id);w.id=o.id;L.ws.set(o.id,w);old?.end();w.now({t:'you',h:me});L.rooms.forEach((r,i)=>{for(const[q,d]of r.all)if(q!==o.id)w.put(i+q,{t:'p',r:i,f:q,d})})}
       else if(o.t==='p'&&w.id&&(o.r===0||o.r===1)&&ok(o.d)){L.rooms[o.r].set(w.id,o.d);L.tell(o.r,w.id,o.d,w.id)}},
     end(w){if(w.id&&L.ws.get(w.id)===w){L.ws.delete(w.id);L.rooms.forEach(r=>r.del(w.id));for(const x of L.ws.values())x.now({t:'l',f:w.id})}}});setTimeout(()=>{if(!w.id)w.end()},20000);return w};
@@ -76,8 +77,9 @@ async function guestLink(code,id){
   const talk=(c,ms)=>new Promise((y,n)=>{let fin=false;const stop=e=>{if(fin)return;fin=true;clearTimeout(t);p.off('error',er);n(e)},er=e=>stop(bad(e.type==='peer-unavailable'?'no_party':'service')),t=setTimeout(()=>{stop(bad('blocked'));try{c.close()}catch(e){}},ms);p.on('error',er);
     const hi=()=>{if(!fin)c.send({t:'h',id:me})};if(c.slow){hi();const k=setInterval(()=>{if(fin||!c.open)clearInterval(k);else hi()},1500)}else c.on('open',hi);const w=wire(c,{data(o){
         if(o.t==='full')stop(bad('full'));
-        else if(o.t==='you'){if(fin)return;if(L.done){stop(bad('blocked'));w.end();return}fin=true;clearTimeout(t);p.off('error',er);p.on('error',()=>{});L.w=w;L.rooms.forEach((r,i)=>w.put('p'+i,{t:'p',r:i,d:r.all.get(me)}));y()}
+        else if(o.t==='you'){if(fin)return;if(L.done){stop(bad('blocked'));w.end();return}fin=true;clearTimeout(t);p.off('error',er);p.on('error',()=>{});L.hid=o.h;L.w=w;L.rooms.forEach((r,i)=>w.put('p'+i,{t:'p',r:i,d:r.all.get(me)}));y()}
         else if(o.t==='p'&&(o.r===0||o.r===1)&&typeof o.f==='string'&&o.f!==me&&ok(o.d))L.rooms[o.r].set(o.f,o.d);
+        else if(o.t==='v'){if(L.w===w)api.onVoice?.(w,o)}
         else if(o.t==='bye'){L.done=true;L.rooms[0].err?.({code:o.m?'moved':'ended'})}
         else if(o.t==='l')L.rooms.forEach(r=>o.f!==me&&r.del(o.f))},
       end(){setTimeout(()=>stop(bad('blocked')),600);if(c.slow)c.over?.();if(L.w!==w)return;L.w=null;others();const t0=Date.now(),lost=()=>{if(L.done||L.w)return;L.done=true;L.rooms[0].err?.({code:'lost'})};setTimeout(lost,12000);const again=n=>{if(L.done)return;setTimeout(()=>{if(!L.done)L.dial(1).catch(e=>{if(e.code==='no_party'&&n>0)lost();else again(n+1)})},800+n*700)};again(0)}})});
@@ -98,6 +100,8 @@ function lobby(){
   let last=0;setInterval(()=>{const near=!document.getElementById('teamp').hidden;if(!p||!p.open||Date.now()-last<(near?9000:60000))return;last=Date.now();for(const f of ls('sudasia-friends',[]))if(f&&/^[a-z0-9]{12}$/.test(f.k)&&f.k!==key&&!ws.has(f.k))greet(p.connect(PRE+'u-'+f.k,{reliable:true,serialization:'json'}),f.k)},1000);
   return r.api}
 const api=lobby();api.web=true;api.host=false;
+// the open lines of this party, for the voices (talk.js)
+api.line=()=>{const l=link;return l?l.ws?{host:true,me:l.me,list:[...l.ws]}:{host:false,me:l.me,list:l.w?[[l.hid,l.w]]:[]}:null};
 api.drop=()=>{const l=link;link=null;l?.close()};
 // is a party with this code being played right now?
 api.look=async code=>{const q=new Peer(opts());q.on('error',()=>{});const a=await new Promise(y=>{setTimeout(()=>y(false),6000);q.on('error',()=>y(false));q.on('open',()=>{const c=q.connect(PRE+'p-'+code,{reliable:true,serialization:'json'});c.on('open',()=>c.send({t:'who',h:'a',n:-1,s:0}));c.on('data',o=>{if(o&&o.t==='who')y(true)})})});setTimeout(()=>q.destroy(),200);if(a)return true;
