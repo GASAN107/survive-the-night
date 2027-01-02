@@ -179,3 +179,4 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 #mdd{position:absolute;inset:0;display:grid;justify-items:center;align-items:start;padding-top:24vh;background:#1c0f2e;color:#fff;font-weight:700;font-size:clamp(19px,3.4vmin,30px);text-align:center;pointer-events:none}
 @media (max-height:480px){#md{top:42px;font-size:13px;padding:4px 11px;max-width:60vw}}
 #hud:has(#md:not([hidden])) #task{display:none}
+#wpl{margin:12px 0}#wpl p{margin:6px 0 0}#wpl button:disabled{opacity:.45}
