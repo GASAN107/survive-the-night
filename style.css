@@ -168,3 +168,5 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-selec
 #mdr{margin:12px 0;padding:14px;border-radius:18px;background:#ffe3c2}#mdr>b{font-size:19px}#mdr p,#wmr p{margin:6px 0 0}#mdr .pick,#wmr .pick{max-width:360px}#mdrb button,#wmrb button{background:#fff4e6}#wmr{margin:12px 0}
 #mdrb [aria-pressed=true],#wmrb [aria-pressed=true]{background:#17a398;color:#fff}
 #clist .cown{grid-column:1/-1;margin:0;font-size:.95rem}#clist .cadd{justify-content:center;align-items:center;background:#17a398;color:#fff;min-height:104px}#clist .cadd b{font-size:2.4rem;line-height:1}#cmine{display:flex;gap:8px;margin:4px 0 8px}#cmine[hidden]{display:none}#carp.busy button{pointer-events:none;opacity:.6}#carp #cmsg:not(:empty){position:sticky;top:0;z-index:3;background:#fff3b0;color:#2b1640;border-radius:12px;padding:8px 12px;font-weight:700}
+/* up to 20 hearts: two rows */
+#hp{flex-wrap:wrap;max-width:254px}@media(max-width:760px),(max-height:520px){#hp{max-width:184px}}@media(max-width:700px){#hp{max-width:164px}}
